@@ -896,3 +896,11 @@ html.slate-mist .hero-sheen { background: linear-gradient(105deg, transparent 30
 }
 .period-list-in { animation: period-list-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) { .period-list-in { animation: none; } }
+
+/* Period bar's Now chip: pops in beside the arrow without moving the label */
+@keyframes now-chip-in {
+  from { opacity: 0; transform: translateY(-50%) scale(0.8); }
+  to   { opacity: 1; transform: translateY(-50%) scale(1); }
+}
+.now-chip { transform: translateY(-50%); animation: now-chip-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.now-chip:active { transform: translateY(-50%) scale(0.92); }

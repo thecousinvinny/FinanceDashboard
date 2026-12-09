@@ -47,12 +47,12 @@ export function PeriodBar({ className }: { className?: string }) {
   const key = `${period.kind}:${period.start}:${period.end}`
   return (
     <>
-      <div className={cn('mx-4 mt-3 flex items-center gap-1 select-none', className)}>
+      <div className={cn('relative mx-4 mt-3 flex items-center gap-1 select-none', className)}>
         <ArrowBtn label="Previous period" disabled={!canBack} onClick={() => step(-1)}><ChevronLeft size={18} strokeWidth={2.2} /></ArrowBtn>
         <button
           type="button"
           onClick={() => { haptic('tap'); setOpen(true) }}
-          className="flex-1 min-w-0 flex flex-col items-center py-1 rounded-[12px] active:bg-[rgb(var(--rgb-ink)/0.05)] transition-colors"
+          className="flex-1 min-w-0 flex flex-col items-center py-1 px-12 rounded-[12px] active:bg-[rgb(var(--rgb-ink)/0.05)] transition-colors"
           aria-label={`Period: ${periodLabel(period, today)}. Change`}
         >
           <span key={key} className="period-swap flex items-center gap-1" style={{ ['--dx' as string]: `${dirRef.current * 14}px` }}>
@@ -63,12 +63,13 @@ export function PeriodBar({ className }: { className?: string }) {
             {rangeCaption(period)}
           </span>
         </button>
+        {/* Floats beside the next arrow, out of the layout, so the label never shifts */}
         {!isNow && (
           <button
             type="button"
             onClick={() => { haptic('tap'); pick(thisMonth(today)) }}
-            className="h-[28px] px-2.5 rounded-full text-[12px] font-semibold flex-shrink-0 transition-colors"
-            style={{ background: 'rgb(var(--accent-rgb) / 0.14)', color: 'var(--accent)' }}
+            className="now-chip absolute top-1/2 h-[26px] px-2.5 rounded-full text-[12px] font-semibold"
+            style={{ right: 42, background: 'rgb(var(--accent-rgb) / 0.14)', color: 'var(--accent)' }}
           >
             Now
           </button>
