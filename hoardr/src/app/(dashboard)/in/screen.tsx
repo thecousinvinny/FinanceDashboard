@@ -4,6 +4,9 @@ import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } fr
 import { flushSync } from 'react-dom'
 import { createClient } from '@/lib/supabase/client'
 import { PillGroup } from '@/components/ui/Pill'
+import { RankBar } from '@/components/ui/RankBar'
+import { PeriodBar, PeriodEnd } from '@/components/ui/PeriodBar'
+import { usePeriod, inPeriod, fetchAll, stepPeriod, periodLabel, parseYmd, type Period } from '@/lib/period'
 import { AddCardSheet, type NewCard } from '@/components/wallet/AddCardSheet'
 import { AddBankSheet, type NewBank } from '@/components/wallet/AddBankSheet'
 import { AddTransferSheet, type TransferPayload } from '@/components/wallet/AddTransferSheet'
@@ -89,72 +92,48 @@ function readCssVar(name: string, fallback: string): string {
  * income accent. Each fill grows with scaleX once per visit, after the tab
  * slide; new totals ease to their new width.
  */
-function IncomeBarChart({ incomeList }: { incomeList: IncomeRow[] }) {
-  const [grown,    setGrown]    = useState(false)
-  const [colorRev, setColorRev] = useState(0)
-  const visit = useScreenVisit()
-
-  useEffect(() => {
-    const handler = () => setColorRev(r => r + 1)
-    window.addEventListener('sem-colors-changed', handler)
-    return () => window.removeEventListener('sem-colors-changed', handler)
-  }, [])
-
-  // Read live from CSS vars so Settings > Appearance changes apply instantly
-  const incRgb   = readCssVar('--sem-income-rgb', '34,197,94')  // fallback = emerald
-  const incColor = readCssVar('--sem-income',     '#22c55e')
-
+function IncomeBarChart({ incomeList, period }: { incomeList: IncomeRow[]; period: Period }) {
+  const today = localToday()
+  const end   = period.kind === 'all' || period.end > today ? today : period.end
   const months = useMemo(() => {
-    const today  = new Date()
+    const e = parseYmd(end)
     const result: { key: string; label: string; total: number }[] = []
     for (let i = 0; i < 6; i++) {
-      const d   = new Date(today.getFullYear(), today.getMonth() - i, 1)
+      const d   = new Date(e.getFullYear(), e.getMonth() - i, 1)
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-      result.push({ key, label: d.toLocaleDateString('en-US', { month: 'long' }), total: 0 })
+      const label = d.getFullYear() === parseYmd(today).getFullYear()
+        ? d.toLocaleDateString('en-US', { month: 'long' })
+        : d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+      result.push({ key, label, total: 0 })
     }
     for (const row of incomeList) {
       const m = result.find(r => r.key === row.date.slice(0, 7))
       if (m) m.total += row.amount
     }
     return result
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [incomeList, colorRev])
+  }, [incomeList, end, today])
 
   const maxVal = Math.max(...months.map(m => m.total), 1)
-
-  // Grow from zero when the screen is shown (layout effect: the reset lands
-  // before paint), after the tab slide
-  useLayoutEffect(() => {
-    setGrown(false)
-    if (visit === 0) return
-    return afterSlideTimeout(() => setGrown(true), 50)
-  }, [visit])
+  const curKey = today.slice(0, 7)
+  const endMonthName = parseYmd(end).toLocaleDateString('en-US', { month: 'long' })
 
   return (
     <div className="mx-4 mt-6 px-1">
-      <p className="text-[9px] font-medium tracking-[0.12em] uppercase text-ink-faint mb-3">Last 6 Months</p>
+      <p className="text-[9px] font-medium tracking-[0.12em] uppercase text-ink-faint mb-3">
+        {end.slice(0, 7) === curKey ? 'Last 6 months' : `6 months to ${endMonthName}`}
+      </p>
       <div className="space-y-2">
-        {months.map((m, i) => {
-          const pct = (m.total / maxVal) * 100
-          return (
-            <div key={m.key} className="flex items-center gap-2.5">
-              <span className="w-[30px] flex-shrink-0 text-[11px] text-ink-muted">{m.label.slice(0, 3)}</span>
-              <div style={{ position: 'relative', flex: 1, height: 26, borderRadius: 8, overflow: 'hidden', background: 'rgb(var(--rgb-ink) / 0.06)' }}>
-                <div style={{
-                  position: 'absolute', left: 0, top: 0, bottom: 0, width: '100%',
-                  borderRadius: 8,
-                  background: `linear-gradient(90deg, rgba(${incRgb},0.50), rgba(${incRgb},0.15))`,
-                  transform: `scaleX(${grown ? pct / 100 : 0})`,
-                  transformOrigin: 'left',
-                  transition: grown ? `transform 600ms cubic-bezier(0.22, 1, 0.36, 1) ${i * 80}ms` : 'none',
-                }} />
-              </div>
-              <span className="w-[64px] flex-shrink-0 text-right text-[12px] font-semibold tabular-nums" style={{ color: i === 0 ? incColor : 'rgb(var(--rgb-ink))' }}>
-                {$f(m.total)}
-              </span>
-            </div>
-          )
-        })}
+        {months.map((m, i) => (
+          <RankBar
+            key={m.key}
+            label={m.label}
+            note={m.key === curKey ? 'so far' : undefined}
+            amount={$f(m.total)}
+            pct={(m.total / maxVal) * 100}
+            index={i}
+            tone="income"
+          />
+        ))}
       </div>
     </div>
   )
@@ -227,6 +206,10 @@ function incomeSearchFilter(term: string): string {
 
 export default function InPage() {
   const [tab,           setTab]          = useState<Tab>('History')
+  const [period, setPeriod] = usePeriod()
+  const periodRef = useRef<Period>(period)
+  periodRef.current = period
+  const loadedPeriodRef = useRef('')
   usePillSwipe(tab, setTab, PILL_OPTIONS)
   type InCache = { cards: Card[]; banks: Bank[]; streams: RevenueStreamConfig[]; transfers: Transfer[] }
   type IncomeCache = { list: IncomeRow[]; recent: IncomeRow[]; hasMore: boolean }
@@ -384,34 +367,39 @@ export default function InPage() {
     if (!incomeListRef.current.length && !recentIncomeRef.current.length) setIncomeLoading(true)
     try {
       const today = localToday()
-      // Stats window: far enough back to cover both the 6-month chart and the
-      // year-to-date tile, independent of how many list pages are loaded.
-      const now        = new Date()
-      const sixAgo     = new Date(now.getFullYear(), now.getMonth() - 5, 1)
+      const p     = periodRef.current
+      // Stats window: the period, the period before it (for the comparison
+      // tile) and the 6 months the chart shows — independent of list paging.
+      const chartEnd   = p.kind === 'all' || p.end > today ? today : p.end
+      const ce         = parseYmd(chartEnd)
+      const sixAgo     = new Date(ce.getFullYear(), ce.getMonth() - 5, 1)
       const chartStart = `${sixAgo.getFullYear()}-${String(sixAgo.getMonth() + 1).padStart(2, '0')}-01`
-      const yearStart  = `${now.getFullYear()}-01-01`
-      const statsStart = chartStart < yearStart ? chartStart : yearStart
-      const [{ data }, { data: statsData }] = await Promise.all([
-        supabase.from('income').select(INCOME_COLS)
+      const prevStart  = p.kind === 'all' ? '' : stepPeriod(p, -1).start
+      const statsStart = p.kind === 'all' ? '' : [chartStart, prevStart].sort()[0]
+      const [{ data }, statsData] = await Promise.all([
+        inPeriod(supabase.from('income').select(INCOME_COLS), p)
           .lte('date', today)
           .order('date', { ascending: false })
           .order('created_at', { ascending: false })
           .order('id', { ascending: false })
           .range(0, INCOME_LIMIT - 1)
           .abortSignal(controller.signal),
-        supabase.from('income').select(INCOME_COLS)
-          .lte('date', today)
-          .gte('date', statsStart)
-          .limit(5000)
-          .abortSignal(controller.signal),
+        fetchAll<Record<string, unknown>>((from, to) => {
+          let qy = supabase.from('income').select(INCOME_COLS).lte('date', today)
+          if (statsStart) qy = qy.gte('date', statsStart)
+          return qy.order('id').range(from, to).abortSignal(controller.signal) as never
+        }),
       ])
       if (gen !== incomeGen.current) return
       const rows   = (data ?? []).filter(i => !pendingDeleteIds.current.has(String(i.id))).map(toIncomeRow)
-      const recent = (statsData ?? []).filter(i => !pendingDeleteIds.current.has(String(i.id))).map(toIncomeRow)
+      const recent = statsData.filter(i => !pendingDeleteIds.current.has(String(i.id))).map(toIncomeRow)
       // Only touch state for what actually changed. If the first page matches
       // what's already shown, keep the list as is (and any pages scrolled in).
       const cur = incomeListRef.current
-      if (rowSig(rows) !== rowSig(cur.slice(0, rows.length)) || (cur.length < rows.length)) {
+      const pk = `${p.kind}:${p.start}:${p.end}`
+      const periodChanged = loadedPeriodRef.current !== pk
+      loadedPeriodRef.current = pk
+      if (periodChanged || rowSig(rows) !== rowSig(cur.slice(0, rows.length)) || (cur.length < rows.length)) {
         incomeListRef.current = rows
         setIncomeList(rows)
         incomeOffsetRef.current = data?.length ?? 0
@@ -437,9 +425,7 @@ export default function InPage() {
     setIncomeMoreLoading(true)
     const from = incomeOffsetRef.current
     try {
-      const { data } = await supabase
-        .from('income')
-        .select(INCOME_COLS)
+      const { data } = await inPeriod(supabase.from('income').select(INCOME_COLS), periodRef.current)
         .lte('date', localToday())
         // id tiebreaker: (date, created_at) is not unique, and tied rows shuffle
         // between queries, so offset pages would overlap and skip entries.
@@ -474,6 +460,9 @@ export default function InPage() {
     loadIncome()
     return () => { incomeGen.current++; incomeAbortRef.current?.abort() }
   }, [loadIncome])
+  const periodKey = `${period.kind}:${period.start}:${period.end}`
+  const firstPeriodKey = useRef(periodKey)
+  useEffect(() => { if (periodKey !== firstPeriodKey.current) { firstPeriodKey.current = ''; loadIncome() } }, [periodKey, loadIncome])
   // Kept alive across tabs — refresh quietly whenever this screen is shown again
   useOnScreenReturn(() => { loadData(); loadIncome() })
   useScreenReady(!loading && !incomeLoading)   // releases the load screen once this screen has its data
@@ -962,23 +951,39 @@ export default function InPage() {
     })),
   [displayIncome])
 
-  const statThisMonth = useMemo(() => {
-    const d          = new Date()
-    const monthStart = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`
-    const lastDay    = new Date(d.getFullYear(), d.getMonth() + 1, 0)
-    const monthEnd   = `${lastDay.getFullYear()}-${String(lastDay.getMonth() + 1).padStart(2, '0')}-${String(lastDay.getDate()).padStart(2, '0')}`
-    const actual     = recentIncome.filter(r => r.date >= monthStart).reduce((s, r) => s + r.amount, 0)
-    const projected  = revStreams.reduce((s, stream) => s + projectStreamPayments(stream, monthEnd), 0)
-    return actual + projected
-  }, [recentIncome, revStreams])
+  // The period's income, with what the streams will still pay in it when it
+  // runs into the future (the current month counts the paycheck due Friday)
+  const sumIn = (p: Period) => {
+    const today = localToday()
+    const end   = p.end > today ? today : p.end
+    return recentIncome.filter(r => r.date >= p.start && r.date <= end).reduce((s, r) => s + r.amount, 0)
+  }
+  const statPeriod = useMemo(() => {
+    if (period.kind === 'all') return recentIncome.reduce((s, r) => s + r.amount, 0)
+    const projected = period.end >= localToday()
+      ? revStreams.reduce((s, stream) => s + projectStreamPayments(stream, period.end), 0)
+      : 0
+    return sumIn(period) + projected
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recentIncome, revStreams, period])
 
-  const statThisYear = useMemo(() => {
-    const yearStart = `${new Date().getFullYear()}-01-01`
-    const yearEnd   = `${new Date().getFullYear()}-12-31`
-    const actual    = recentIncome.filter(r => r.date >= yearStart).reduce((s, r) => s + r.amount, 0)
-    const projected = revStreams.reduce((s, stream) => s + projectStreamPayments(stream, yearEnd), 0)
-    return actual + projected
-  }, [recentIncome, revStreams])
+  const statCompare = useMemo(() => {
+    if (period.kind === 'all') {
+      const first = recentIncome.reduce((m, r) => r.date < m ? r.date : m, localToday())
+      const f = parseYmd(first), t = parseYmd(localToday())
+      const months = Math.max(1, (t.getFullYear() - f.getFullYear()) * 12 + t.getMonth() - f.getMonth() + 1)
+      return { label: 'Avg / month', value: statPeriod / months, sub: undefined as string | undefined }
+    }
+    const prev  = stepPeriod(period, -1)
+    const value = sumIn(prev)
+    const pct   = value > 0 ? Math.round(((statPeriod - value) / value) * 100) : null
+    return {
+      label: periodLabel(prev),
+      value,
+      sub: pct == null ? undefined : `${pct >= 0 ? '+' : '−'}${Math.abs(pct)}% vs ${periodLabel(prev)}`,
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recentIncome, period, statPeriod])
 
   const statNextIn = useMemo(() => {
     const today = localToday()
@@ -1058,10 +1063,11 @@ export default function InPage() {
           </div>
         )}
 
+        {tab === 'History' && !q && <PeriodBar />}
         {tab === 'History' && (
           <div className="mx-4 mt-4 flex gap-2">
-            <StatCard label="This Month" value={statThisMonth} loading={incomeLoading} />
-            <StatCard label="This Year"  value={statThisYear}  loading={incomeLoading} />
+            <StatCard label="Received" value={statPeriod} sub={statCompare.sub} loading={incomeLoading} />
+            <StatCard label={statCompare.label} value={statCompare.value} loading={incomeLoading} />
             {statNextIn && (
               <StatCard label="Next In" value={statNextIn.amount}
                 sub={daysUntilLabel(statNextIn.nextPayDate)}
@@ -1093,7 +1099,7 @@ export default function InPage() {
         {/* ── History ─────────────────────────────────────────────────────── */}
         {!loading && tab === 'History' && (
           <>
-          {!q && <IncomeBarChart incomeList={recentIncome} />}
+          {!q && <IncomeBarChart incomeList={recentIncome} period={period} />}
           <div className="mx-4 mt-4 space-y-5">
             {incomeLoading ? (
               <div className="space-y-2">
@@ -1103,7 +1109,7 @@ export default function InPage() {
               </div>
             ) : incomeGroups.length === 0 ? (
               <div className="py-12 text-center text-ink-faint text-[13px]">
-                {searching ? 'Searching all history…' : q ? `No income matches “${query.trim()}”.` : 'No income recorded yet — tap + to add.'}
+                {searching ? 'Searching all history…' : q ? `No income matches “${query.trim()}”.` : `No income in ${periodLabel(period)}.`}
               </div>
             ) : (
               <>
@@ -1146,7 +1152,7 @@ export default function InPage() {
               <div ref={incomeSentinelRef} className="h-px" />
               {incomeMoreLoading
                 ? <p className="py-3 text-center text-[11px] text-ink-faint">Loading…</p>
-                : !incomeHasMore && incomeList.length > 0 && <p className="py-3 text-center text-[11px] text-ink-faint">That’s all {incomeList.length} income entries.</p>}
+                : !incomeHasMore && <PeriodEnd count={incomeList.length} noun="income entry" period={period} onStep={setPeriod} />}
             </>
           )}
           </>

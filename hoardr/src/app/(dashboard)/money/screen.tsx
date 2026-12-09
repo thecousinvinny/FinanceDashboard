@@ -4,6 +4,9 @@ import { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } fr
 import { categoryIdFor } from '@/lib/category-meta'
 import { createClient } from '@/lib/supabase/client'
 import { PillGroup } from '@/components/ui/Pill'
+import { RankBar } from '@/components/ui/RankBar'
+import { PeriodBar, PeriodEnd } from '@/components/ui/PeriodBar'
+import { usePeriod, inPeriod, fetchAll, periodLabel, type Period } from '@/lib/period'
 import { AddTransactionSheet, type CardOption, type BankOption } from '@/components/money/AddTransactionSheet'
 import { EditTransactionSheet, type TxEdits } from '@/components/money/EditTransactionSheet'
 import { AddSubscriptionSheet, type NewSub } from '@/components/plans/AddSubscriptionSheet'
@@ -42,78 +45,18 @@ function CategoryPillBar({ cat, index, isSub = false, onClick, isExpanded = fals
   isExpanded?: boolean
   variant?: 'gold' | 'emerald'
 }) {
-  const visit = useScreenVisit()   // fill when shown, every time it's shown
-
-  // Fill from zero when the screen is shown; a data refresh just eases to the
-  // new width. Reset in a layout effect so the bar never paints full for a
-  // frame first, and grow with scaleX (composited) rather than width, which
-  // re-ran layout every frame and dropped frames during the tab slide.
-  const [grown, setGrown] = useState(false)
-  useLayoutEffect(() => {
-    if (visit === 0) return
-    setGrown(false)
-    return afterSlideTimeout(() => setGrown(true), 50)
-  }, [visit])
-
-  const fillGradient = variant === 'emerald'
-    ? 'linear-gradient(90deg, rgba(var(--sem-income-rgb),0.40), rgba(var(--sem-income-rgb),0.12))'
-    : 'linear-gradient(90deg, rgba(var(--sem-expense-rgb),0.40), rgba(var(--sem-expense-rgb),0.12))'
-  const amountColor = variant === 'emerald' ? 'var(--sem-income)' : 'var(--sem-expense)'
-
-  const inner = (
-    <div style={{ position: 'relative', height: 40, borderRadius: 12, overflow: 'hidden', background: 'rgb(var(--rgb-ink) / 0.06)' }}>
-      {/* Fill — slides behind content, clipped by the track */}
-      <div style={{
-        position:   'absolute',
-        left: 0, top: 0, bottom: 0,
-        width:      '100%',
-        background: fillGradient,
-        transform:  `scaleX(${grown ? cat.pct / 100 : 0})`,
-        transformOrigin: 'left',
-        transition: grown ? `transform 600ms cubic-bezier(0.22, 1, 0.36, 1) ${index * 80}ms` : 'none',
-      }} />
-      {/* Content overlay — always full track width, never clipped */}
-      <div style={{
-        position:   'absolute',
-        left: 14, right: 14, top: 0, bottom: 0,
-        display:    'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <CategoryIcon
-            category={cat.name} type="Expense" size={12} isSub={isSub}
-            className={isSub ? 'text-ink/60' : 'text-gold'}
-          />
-          <span style={{ fontSize: 13, fontWeight: 500, color: 'rgb(var(--rgb-ink))', whiteSpace: 'nowrap' }}>
-            {cat.name}
-          </span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: amountColor, fontVariantNumeric: 'tabular-nums' }}>
-            {$fd(cat.total)}
-          </span>
-          {onClick && (
-            <span style={{
-              fontSize: 13, color: 'rgb(var(--rgb-ink-faint))',
-              transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
-              transition: 'transform 200ms ease',
-              display: 'inline-block', lineHeight: 1,
-            }}>›</span>
-          )}
-        </div>
-      </div>
-    </div>
+  return (
+    <RankBar
+      label={cat.name}
+      icon={<CategoryIcon category={cat.name} type="Expense" size={12} isSub={isSub} className={isSub ? 'text-ink/60' : 'text-gold'} />}
+      amount={$fd(cat.total)}
+      pct={cat.pct}
+      index={index}
+      tone={variant === 'emerald' ? 'income' : 'expense'}
+      onClick={onClick}
+      isExpanded={isExpanded}
+    />
   )
-
-  if (onClick) {
-    return (
-      <button onClick={onClick} className="w-full text-left select-none" style={{ WebkitUserSelect: 'none' }}>
-        {inner}
-      </button>
-    )
-  }
-  return inner
 }
 
 const LIMIT = 100
@@ -172,20 +115,25 @@ interface WishItem {
 }
 
 type SubExp = { name: string; cost: number; date: string }
+type PeriodRow = SubExp & { savings: number; category: string }
+const periodKey = (p: Period) => `${p.kind}:${p.start}:${p.end}`
 
 const PILL_OPTIONS: Tab[] = ['Expenses', 'Subs', 'Wishlist']
 
 export default function OutPage() {
   const [tab,           setTab]          = useState<Tab>('Expenses')
   const [expandedSubCat, setExpandedSubCat] = useState<string | null>(null)
-  const [subStatCard, setSubStatCard]    = useState<'month' | 'year'>('month')
+  const [subStatCard, setSubStatCard]    = useState<'paid' | 'active'>('paid')
+  const [period, setPeriod] = usePeriod()
+  const periodRef = useRef<Period>(period)
+  periodRef.current = period
   const [expStatCard, setExpStatCard]    = useState<'spent' | 'saved'>('spent')
   const [searchOpen,  setSearchOpen]     = useState(false)
   const [query,       setQuery]          = useState('')
   const searchInputRef = useRef<HTMLInputElement>(null)
   const q = searchOpen ? query.trim().toLowerCase() : ''
   usePillSwipe(tab, setTab, PILL_OPTIONS)
-  useEffect(() => { setExpandedSubCat(null); setSubStatCard('month'); setExpStatCard('spent') }, [tab])
+  useEffect(() => { setExpandedSubCat(null); setSubStatCard('paid'); setExpStatCard('spent') }, [tab])
   useEffect(() => { if (searchOpen) searchInputRef.current?.focus() }, [searchOpen])
   useEffect(() => { setExpandedSubCat(null) }, [subStatCard])
 
@@ -200,7 +148,7 @@ export default function OutPage() {
   const [searching,     setSearching]    = useState(false)
   const [sheetOpen,     setSheetOpen]    = useState(false)
   const [editTx,        setEditTx]       = useState<SeedTx | null>(null)
-  const [savedMonth,    setSavedMonth]   = useState(0)
+  const [periodRows,    setPeriodRows]   = useState<PeriodRow[]>([])
 
   // Subscriptions
   const [subs,          setSubs]         = useState<Sub[]>([])
@@ -223,6 +171,7 @@ export default function OutPage() {
 
   const supabase      = useMemo(() => createClient(), [])
   const loadGen              = useRef(0)
+  const loadedPeriodRef      = useRef('')
   const abortRef             = useRef<AbortController | null>(null)
   const txListRef            = useRef<SeedTx[]>(cachedTx ?? [])
   const dataSigRef           = useRef('')
@@ -240,16 +189,15 @@ export default function OutPage() {
     const gen = ++loadGen.current
     try {
       const yearStart  = localToday().slice(0, 4) + '-01-01'
-      const monthStart = localToday().slice(0, 7) + '-01'
+      const p = periodRef.current
       const [
         { data: expenses },
         { data: subsData, error: subsError },
         { data: wishData },
         { data: yearExps },
-        { data: monthSav },
+        statRows,
       ] = await Promise.all([
-        supabase.from('expenses')
-          .select(EXPENSE_COLS)
+        inPeriod(supabase.from('expenses').select(EXPENSE_COLS), p)
           .order('date',       { ascending: false })
           .order('created_at', { ascending: false })
           .order('id',         { ascending: false })
@@ -267,10 +215,11 @@ export default function OutPage() {
           .select('name, cost, date, savings')
           .gte('date', yearStart)
           .abortSignal(controller.signal),
-        supabase.from('expenses')
-          .select('savings')
-          .gte('date', monthStart)
-          .abortSignal(controller.signal),
+        // Everything in the period, light columns only, for the stats and
+        // category bars (the list itself is paged)
+        fetchAll<{ name: string; cost: number; date: string; savings: number | null; categories: unknown }>((from, to) =>
+          inPeriod(supabase.from('expenses').select('name, cost, date, savings, categories(name)'), p)
+            .order('id').range(from, to).abortSignal(controller.signal) as never),
       ])
 
       const rows: SeedTx[] = (expenses ?? []).map(e => toSeedTx(e as unknown as Record<string, unknown>))
@@ -309,9 +258,11 @@ export default function OutPage() {
         name: String(e.name), cost: Number(e.cost), date: String(e.date),
       }))
 
-      const monthSaved = (monthSav ?? []).reduce((s, e) => {
-        const v = Number(e.savings ?? 0); return v > 0 ? s + v : s
-      }, 0)
+      const newPeriodRows = statRows.map(e => ({
+        name: String(e.name), cost: Number(e.cost), date: String(e.date),
+        savings: Number(e.savings ?? 0),
+        category: (e.categories as { name: string } | null)?.name ?? 'Other',
+      }))
       const yearSaved = (yearExps ?? []).reduce((s, e) => {
         const v = Number((e as { savings?: unknown }).savings ?? 0); return v > 0 ? s + v : s
       }, 0)
@@ -321,17 +272,19 @@ export default function OutPage() {
       // If the first page matches what's shown, keep the list (and any pages
       // scrolled in) — resetting it changed the page height under the user.
       const cur = txListRef.current
-      if (cur.length < rows.length || JSON.stringify(rows) !== JSON.stringify(cur.slice(0, rows.length))) {
+      const periodChanged = loadedPeriodRef.current !== periodKey(p)
+      loadedPeriodRef.current = periodKey(p)
+      if (periodChanged || cur.length < rows.length || JSON.stringify(rows) !== JSON.stringify(cur.slice(0, rows.length))) {
         setTxList(rows)
         offsetRef.current = expenses?.length ?? 0
         setHasMore((expenses?.length ?? 0) >= LIMIT)
       }
       const wish = newWish.filter(w => !pendingWishDeleteIds.current.has(w.id))
-      if (!sameAsLast(dataSigRef, [newSubs, wish, newSubExps, monthSaved, yearSaved])) {
+      if (!sameAsLast(dataSigRef, [newSubs, wish, newSubExps, newPeriodRows, yearSaved])) {
         setSubs(newSubs)
         setWishlist(wish)
         setSubExps(newSubExps)
-        setSavedMonth(monthSaved)
+        setPeriodRows(newPeriodRows)
         setSavedYear(yearSaved)
       }
       pageCache.set('out', rows)
@@ -343,6 +296,10 @@ export default function OutPage() {
   }, [supabase])
 
   useEffect(() => { loadData(); return () => { loadGen.current++; abortRef.current?.abort() } }, [loadData])
+  // A new period refetches the list and its stats (skip the first run: the effect above covers it)
+  const pk = periodKey(period)
+  const firstPk = useRef(pk)
+  useEffect(() => { if (pk !== firstPk.current) { firstPk.current = ''; loadData() } }, [pk, loadData])
   // Kept alive across tabs — refresh quietly whenever this screen is shown again
   useOnScreenReturn(loadData)
   useScreenReady(!loading)   // releases the load screen once this screen has its data
@@ -365,9 +322,7 @@ export default function OutPage() {
     setLoadingMore(true)
     const from = offsetRef.current
     try {
-      const { data: expenses } = await supabase
-        .from('expenses')
-        .select(EXPENSE_COLS)
+      const { data: expenses } = await inPeriod(supabase.from('expenses').select(EXPENSE_COLS), periodRef.current)
         .order('date',       { ascending: false })
         .order('created_at', { ascending: false })
         .order('id',         { ascending: false })
@@ -754,26 +709,19 @@ export default function OutPage() {
     new Set(activeSubs.map(s => s.name.toLowerCase())),
   [activeSubs])
 
-  const monthSpent = useMemo(() => {
-    const mo = localToday().slice(0, 7)
-    return txList.filter(t => t.date.startsWith(mo)).reduce((s, t) => s + t.amount, 0)
-  }, [txList])
+  // Everything below reads the chosen period (periodRows holds all of it)
+  const periodSpent = useMemo(() => periodRows.reduce((s, t) => s + t.cost, 0), [periodRows])
+  const periodSaved = useMemo(() => periodRows.reduce((s, t) => t.savings > 0 ? s + t.savings : s, 0), [periodRows])
 
   const subTotals = useMemo(() => ({
     monthly: activeSubs.reduce((s, sub) => s + sub.monthly_cost, 0),
     annual:  activeSubs.reduce((s, sub) => s + sub.annual_cost,  0),
   }), [activeSubs])
 
-  const paidTotals = useMemo(() => {
-    const now        = new Date()
-    const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
-    const yearStart  = `${now.getFullYear()}-01-01`
-    const matched    = subExps.filter(e => subNames.has(e.name.toLowerCase()))
-    return {
-      monthly: matched.filter(e => e.date >= monthStart).reduce((s, e) => s + e.cost, 0),
-      annual:  matched.filter(e => e.date >= yearStart ).reduce((s, e) => s + e.cost, 0),
-    }
-  }, [subNames, subExps])
+  const subPayments = useMemo(() =>
+    periodRows.filter(e => subNames.has(e.name.toLowerCase())),
+  [periodRows, subNames])
+  const periodPaid = useMemo(() => subPayments.reduce((s, e) => s + e.cost, 0), [subPayments])
 
   const subNameCatMap = useMemo(() => {
     const map = new Map<string, string>()
@@ -781,31 +729,16 @@ export default function OutPage() {
     return map
   }, [activeSubs])
 
-  const paidMonthCatBreakdown = useMemo(() => {
-    const now = new Date()
-    const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
+  const paidCatBreakdown = useMemo(() => {
     const totals: Record<string, number> = {}
-    for (const e of subExps) {
-      if (!subNames.has(e.name.toLowerCase()) || e.date < monthStart) continue
+    for (const e of subPayments) {
       const cat = subNameCatMap.get(e.name.toLowerCase()) ?? 'Subscriptions'
       totals[cat] = (totals[cat] ?? 0) + e.cost
     }
     const entries = Object.entries(totals).sort((a, b) => b[1] - a[1])
     const top = entries[0]?.[1] ?? 1
     return entries.map(([name, total]) => ({ name, total, pct: Math.round(total / top * 100) }))
-  }, [subExps, subNames, subNameCatMap])
-
-  const paidYearCatBreakdown = useMemo(() => {
-    const totals: Record<string, number> = {}
-    for (const e of subExps) {
-      if (!subNames.has(e.name.toLowerCase())) continue
-      const cat = subNameCatMap.get(e.name.toLowerCase()) ?? 'Subscriptions'
-      totals[cat] = (totals[cat] ?? 0) + e.cost
-    }
-    const entries = Object.entries(totals).sort((a, b) => b[1] - a[1])
-    const top = entries[0]?.[1] ?? 1
-    return entries.map(([name, total]) => ({ name, total, pct: Math.round(total / top * 100) }))
-  }, [subExps, subNames, subNameCatMap])
+  }, [subPayments, subNameCatMap])
 
   const wishStats = useMemo(() => {
     const total = interestedWish.reduce((s, w) => s + (w.original_cost ?? 0), 0)
@@ -817,28 +750,23 @@ export default function OutPage() {
   }, [wishlist, interestedWish])
 
   const catBreakdown = useMemo(() => {
-    const mo = localToday().slice(0, 7)
     const totals: Record<string, number> = {}
-    for (const t of txList) {
-      if (!t.date.startsWith(mo)) continue
-      totals[t.category] = (totals[t.category] ?? 0) + t.amount
-    }
-    const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 5)
+    for (const t of periodRows) totals[t.category] = (totals[t.category] ?? 0) + t.cost
+    const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 6)
     const top = entries[0]?.[1] ?? 1
     return entries.map(([name, total]) => ({ name, total, pct: Math.round((total / top) * 100) }))
-  }, [txList])
+  }, [periodRows])
 
   const savedCatBreakdown = useMemo(() => {
-    const mo = localToday().slice(0, 7)
     const totals: Record<string, number> = {}
-    for (const t of txList) {
-      if (!t.date.startsWith(mo) || !t.savings || t.savings <= 0) continue
+    for (const t of periodRows) {
+      if (t.savings <= 0) continue
       totals[t.category] = (totals[t.category] ?? 0) + t.savings
     }
-    const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 5)
+    const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 6)
     const top = entries[0]?.[1] ?? 1
     return entries.map(([name, total]) => ({ name, total, pct: Math.round((total / top) * 100) }))
-  }, [txList])
+  }, [periodRows])
 
   const subCatBreakdown = useMemo(() => {
     const totals: Record<string, number> = {}
@@ -924,6 +852,9 @@ export default function OutPage() {
         </div>
       )}
 
+      {/* ── Period lens ─────────────────────────────────────────────────── */}
+      {!q && tab !== 'Wishlist' && <PeriodBar />}
+
       {/* ── Stat tiles ───────────────────────────────────────────────────── */}
       {!loading && !q && tab === 'Expenses' && (
         <div className="mx-4 mt-4 flex gap-2">
@@ -933,11 +864,11 @@ export default function OutPage() {
               expStatCard === 'spent' ? 'border-gold/40' : 'border-ink/[0.06]')}
           >
             <div className="flex items-center justify-between mb-3">
-              <p className={cn('text-[10px] font-semibold tracking-[0.1em] uppercase', expStatCard === 'spent' ? 'text-gold' : 'text-ink-muted')}>Spent This Month</p>
+              <p className={cn('text-[10px] font-semibold tracking-[0.1em] uppercase', expStatCard === 'spent' ? 'text-gold' : 'text-ink-muted')}>Spent</p>
               <TrendingUp size={15} strokeWidth={1.9} className="text-gold" />
             </div>
             <p className="text-[26px] font-bold tracking-tight text-ink" style={{ fontFamily: 'var(--font-big-shoulders)' }}>
-              <SlotNumber value={monthSpent} format={$fc} />
+              <SlotNumber value={periodSpent} format={$fc} />
             </p>
           </button>
           <button
@@ -946,11 +877,11 @@ export default function OutPage() {
               expStatCard === 'saved' ? 'border-emerald/40' : 'border-ink/[0.06]')}
           >
             <div className="flex items-center justify-between mb-3">
-              <p className={cn('text-[10px] font-semibold tracking-[0.1em] uppercase', expStatCard === 'saved' ? 'text-emerald' : 'text-ink-muted')}>Discounts This Month</p>
+              <p className={cn('text-[10px] font-semibold tracking-[0.1em] uppercase', expStatCard === 'saved' ? 'text-emerald' : 'text-ink-muted')}>Discounts</p>
               <Sparkles size={15} strokeWidth={1.9} className="text-emerald" />
             </div>
             <p className="text-[26px] font-bold tracking-tight text-emerald" style={{ fontFamily: 'var(--font-big-shoulders)' }}>
-              <SlotNumber value={savedMonth} format={$fc} />
+              <SlotNumber value={periodSaved} format={$fc} />
             </p>
           </button>
         </div>
@@ -958,32 +889,32 @@ export default function OutPage() {
       {!loading && !q && tab === 'Subs' && (
         <div className="mx-4 mt-4 flex gap-2">
           <button
-            onClick={() => setSubStatCard('month')}
+            onClick={() => setSubStatCard('paid')}
             className={cn('flex-1 bg-bg-surface border rounded-[22px] p-4 text-left transition-colors select-none',
-              subStatCard === 'month' ? 'border-gold/40' : 'border-ink/[0.06]')}
+              subStatCard === 'paid' ? 'border-gold/40' : 'border-ink/[0.06]')}
           >
             <div className="flex items-center justify-between mb-3">
-              <p className={cn('text-[10px] font-semibold tracking-[0.1em] uppercase', subStatCard === 'month' ? 'text-gold' : 'text-ink-muted')}>This Month</p>
+              <p className={cn('text-[10px] font-semibold tracking-[0.1em] uppercase', subStatCard === 'paid' ? 'text-gold' : 'text-ink-muted')}>Paid</p>
               <Repeat2 size={15} strokeWidth={1.9} className="text-gold" />
             </div>
             <p className="text-[26px] font-bold tracking-tight text-ink" style={{ fontFamily: 'var(--font-big-shoulders)' }}>
-              <SlotNumber value={paidTotals.monthly} format={$fc} />
+              <SlotNumber value={periodPaid} format={$fc} />
             </p>
-            <p className="text-[11px] font-mono text-ink-faint mt-1">/ <SlotNumber value={subTotals.monthly} format={$fc} /></p>
+            <p className="text-[11px] font-mono text-ink-faint mt-1">{subPayments.length} payment{subPayments.length === 1 ? '' : 's'}</p>
           </button>
           <button
-            onClick={() => setSubStatCard('year')}
+            onClick={() => setSubStatCard('active')}
             className={cn('flex-1 bg-bg-surface border rounded-[22px] p-4 text-left transition-colors select-none',
-              subStatCard === 'year' ? 'border-gold/40' : 'border-ink/[0.06]')}
+              subStatCard === 'active' ? 'border-gold/40' : 'border-ink/[0.06]')}
           >
             <div className="flex items-center justify-between mb-3">
-              <p className={cn('text-[10px] font-semibold tracking-[0.1em] uppercase', subStatCard === 'year' ? 'text-gold' : 'text-ink-muted')}>This Year</p>
+              <p className={cn('text-[10px] font-semibold tracking-[0.1em] uppercase', subStatCard === 'active' ? 'text-gold' : 'text-ink-muted')}>Active / mo</p>
               <CalendarRange size={15} strokeWidth={1.9} className="text-emerald" />
             </div>
             <p className="text-[26px] font-bold tracking-tight text-ink" style={{ fontFamily: 'var(--font-big-shoulders)' }}>
-              <SlotNumber value={paidTotals.annual} format={$fc} />
+              <SlotNumber value={subTotals.monthly} format={$fc} />
             </p>
-            <p className="text-[11px] font-mono text-ink-faint mt-1">/ <SlotNumber value={subTotals.annual} format={$fc} /></p>
+            <p className="text-[11px] font-mono text-ink-faint mt-1"><SlotNumber value={subTotals.annual} format={$fc} /> / yr</p>
           </button>
         </div>
       )}
@@ -1017,7 +948,7 @@ export default function OutPage() {
         return (
           <div className="mx-4 mt-6 px-1">
             <p className="text-[9px] font-medium tracking-[0.12em] uppercase text-ink-faint mb-3">
-              {expStatCard === 'spent' ? 'Spent This Month by Category' : 'Discounts This Month by Category'}
+              {expStatCard === 'spent' ? 'Spent by category' : 'Discounts by category'}
             </p>
             <div className="space-y-2">
               {breakdown.map((cat, i) => (
@@ -1028,14 +959,14 @@ export default function OutPage() {
         )
       })()}
       {!loading && !q && tab === 'Subs' && (() => {
-        const breakdown = subStatCard === 'month' ? paidMonthCatBreakdown : paidYearCatBreakdown
+        const breakdown = subStatCard === 'paid' ? paidCatBreakdown : subCatBreakdown
         if (breakdown.length === 0) return null
-        const now = new Date()
-        const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
+        const spanDays = period.kind === 'all' ? Infinity
+          : Math.round((new Date(period.end).getTime() - new Date(period.start).getTime()) / 86_400_000) + 1
         return (
           <div className="mx-4 mt-6 px-1">
             <p className="text-[9px] font-medium tracking-[0.12em] uppercase text-ink-faint mb-3">
-              {subStatCard === 'month' ? 'Paid This Month by Category' : 'Paid This Year by Category'}
+              {subStatCard === 'paid' ? 'Paid by category' : 'Active subscriptions per month'}
             </p>
             <div className="space-y-2">
               {breakdown.map((cat, i) => {
@@ -1043,14 +974,19 @@ export default function OutPage() {
 
                 type DrillItem = { key: string; name: string; amount: number; meta: string }
                 let drillItems: DrillItem[]
-                if (subStatCard === 'month') {
-                  drillItems = subExps
-                    .filter(e => subNames.has(e.name.toLowerCase()) && e.date >= monthStart && (subNameCatMap.get(e.name.toLowerCase()) ?? 'Subscriptions') === cat.name)
+                if (subStatCard === 'active') {
+                  drillItems = activeSubs
+                    .filter(sb => (sb.category ?? 'Subscriptions') === cat.name)
+                    .sort((a, b) => b.monthly_cost - a.monthly_cost)
+                    .map(sb => ({ key: sb.id, name: sb.name, amount: sb.monthly_cost, meta: billingLabel(sb) }))
+                } else if (spanDays <= 31) {
+                  drillItems = subPayments
+                    .filter(e => (subNameCatMap.get(e.name.toLowerCase()) ?? 'Subscriptions') === cat.name)
+                    .sort((a, b) => b.date.localeCompare(a.date))
                     .map(e => ({ key: `${e.name}-${e.date}`, name: e.name, amount: e.cost, meta: fmtDate(e.date) }))
                 } else {
                   const byName = new Map<string, { total: number; count: number }>()
-                  for (const e of subExps) {
-                    if (!subNames.has(e.name.toLowerCase())) continue
+                  for (const e of subPayments) {
                     if ((subNameCatMap.get(e.name.toLowerCase()) ?? 'Subscriptions') !== cat.name) continue
                     const cur = byName.get(e.name) ?? { total: 0, count: 0 }
                     byName.set(e.name, { total: cur.total + e.cost, count: cur.count + 1 })
@@ -1118,7 +1054,7 @@ export default function OutPage() {
         <div className="mx-4 mt-5 space-y-5">
           {groups.length === 0 && (
             <div className="py-12 text-center text-ink-faint text-[13px]">
-              {searching ? 'Searching all history…' : q ? `No expenses match “${query.trim()}”.` : 'No expenses yet — add your first one above.'}
+              {searching ? 'Searching all history…' : q ? `No expenses match “${query.trim()}”.` : `No expenses in ${periodLabel(period)}.`}
             </div>
           )}
           {q && groups.length > 0 && (
@@ -1380,7 +1316,7 @@ export default function OutPage() {
           <div ref={sentinelRef} className="h-px" />
           {loadingMore
             ? <p className="py-3 text-center text-[11px] text-ink-faint">Loading…</p>
-            : !hasMore && txList.length > 0 && <p className="py-3 text-center text-[11px] text-ink-faint">That’s all {txList.length} expenses.</p>}
+            : !hasMore && !loading && <PeriodEnd count={txList.length} noun="expense" period={period} onStep={setPeriod} />}
         </>
       )}
       <div className="h-10" />

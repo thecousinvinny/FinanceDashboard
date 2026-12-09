@@ -48,7 +48,7 @@ Home, Out, In, Calendar, Profile and Settings live in `<route>/screen.tsx`; thei
 | Route | Label | Feature |
 |---|---|---|
 | `/home` | Hoard | Date line (muted, beside the avatar, `useToday`), spend-pace hero (vs last month) + stats, upcoming bills, recent activity |
-| `/money` | Out | 30-day bar chart + expense/income feed with filter |
+| `/money` | Out | Period lens + Spent / Discounts (or Subs Paid / Active per month) + category bars + that period's expenses |
 | `/in` | In | Income list + Cards + Banks (three-tab PillGroup) |
 | `/calendar` | Calendar | Compact month grid (phone) / Notion-style infinite grid (iPad+) |
 
@@ -204,6 +204,16 @@ Module-level emitter — call from anywhere. `<ToastContainer />` mounted in `(d
 - `ui/Pill.tsx` `PillGroup` — iOS segmented control (Out's Expenses/Subs/Wishlist, In's History/Streams/Accounts): neutral `--seg-thumb` thumb slid with `transform`, ink text — no gold fill.
 - `StatCard` (in page) — `SlotNumber` stat tile.
 - `/profile` sections (in-file): `Card`, `Record` tiles, `RankPills` (categories / subs / income sources), `RangePills`.
+
+### Period lens (Out → Expenses/Subs, In → History)
+
+`src/lib/period.ts` holds **one shared period** (`usePeriod()`, a module store via `useSyncExternalStore`) — pick Last month on Out and In shows it too. `Period = { kind: 'week'|'month'|'year'|'days'|'range'|'all', start, end }` (inclusive `YYYY-MM-DD`; `all` unbounded). A period containing today is **pinned** and rolls over at midnight / month end on its own. Helpers: `stepPeriod(p, ±1)` (by its own size), `periodLabel`, `inPeriod(query, p)` (adds the date bounds), `fetchAll(page)` (pages past PostgREST's 1000-row cap).
+
+`components/ui/PeriodBar.tsx`: `‹ December ›` under the tab switcher (label slides in from the side you stepped, `.period-swap`; a `Now` chip when you're elsewhere), tapping the label opens `PeriodSheet` (Quick chips · month grid with a year stepper and "All of {year}" · custom From/To range). `PeriodEnd` closes each list: the count and a `‹ November` button that steps back a period — **the lists show only the period**, there is no endless all-time feed. Search still spans all history (the bar hides while searching).
+
+- **Out**: the list query and `loadMore` go through `inPeriod`; a second `fetchAll` of light columns (`name, cost, date, savings, categories(name)`) for the whole period (`periodRows`) feeds Spent, Discounts, category bars and the Subs tab's Paid (sub-name matches) — stats never come from the paged list (they did, and undercounted past 100 rows). Subs tiles: **Paid** (period) and **Active / mo** (active subs' monthly cost; its breakdown lists the subs). A period change forces the list to be replaced (`loadedPeriodRef`).
+- **In → History**: same for the income list; the stats window (`recentIncome`) covers the period, the period before it and the chart's 6 months. Tiles: **Received** (plus what streams will still pay if the period runs past today, with `±% vs` the period before) and the previous period's total (`Avg / month` for All time). `IncomeBarChart` shows the 6 months ending at the period's end.
+- Bars of the same kind share `ui/RankBar.tsx` (Out's category bars, In's month bars): 40px clipped track, semantic gradient fill grown with `scaleX` per visit.
 
 ### OUT tab stat card → graph interaction
 
