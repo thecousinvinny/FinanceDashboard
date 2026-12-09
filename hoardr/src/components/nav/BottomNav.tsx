@@ -1,5 +1,6 @@
 'use client'
 
+import { useLayoutEffect, useRef } from 'react'
 import { Coins, TrendingDown, TrendingUp, CalendarDays } from 'lucide-react'
 import { useActivePath, navigateTab } from '@/lib/tab-nav'
 import { haptic } from '@/lib/utils'
@@ -14,8 +15,27 @@ const tabs = [
 
 const N    = tabs.length
 const PAD  = 6   // inner padding of the capsule
-// Spring that settles quickly — the pill should feel attached to the finger
-const SLIDE = 'transform 420ms cubic-bezier(0.32, 0.72, 0, 1)'
+const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)'
+
+/**
+ * The pill glides as a soft blob: it stretches along the way (more for a
+ * longer trip) and settles back round. Transform-only keyframes on the Web
+ * Animations API, started on the tap itself — a CSS transition started in the
+ * same frame as the screen switch got swallowed by the heavier screens'
+ * render (Hoard → Calendar just snapped).
+ */
+function glide(el: HTMLElement, from: number, to: number) {
+  const dist = Math.abs(to - from)
+  if (!dist) return
+  el.getAnimations().forEach(a => a.cancel())
+  const mid = from + (to - from) * 0.5
+  const stretch = 1 + Math.min(0.5, 0.18 * dist)
+  el.animate([
+    { transform: `translateX(${from * 100}%) scale(1, 1)` },
+    { transform: `translateX(${mid * 100}%) scale(${stretch}, 0.9)`, offset: 0.45 },
+    { transform: `translateX(${to * 100}%) scale(1, 1)` },
+  ], { duration: 380 + 60 * Math.min(dist, 3), easing: EASE })
+}
 
 /**
  * Floating frosted-glass tab bar (iOS-style capsule). Content scrolls
@@ -27,6 +47,17 @@ export default function BottomNav() {
   // Optimistic: highlights (and the keep-alive screen) switch on tap, not on route commit
   const pathname  = useActivePath()
   const activeIdx = tabs.findIndex(t => pathname === t.href || pathname.startsWith(t.href + '/'))
+  const pillRef   = useRef<HTMLDivElement>(null)
+  const shownIdx  = useRef(activeIdx)   // where the pill is (or is gliding to)
+
+  const moveTo = (idx: number) => {
+    const el = pillRef.current
+    if (el && shownIdx.current >= 0 && idx >= 0 && idx !== shownIdx.current) glide(el, shownIdx.current, idx)
+    shownIdx.current = idx
+  }
+  // Switches that didn't start from a tap here (Profile, back, a link)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { moveTo(activeIdx) }, [activeIdx])
 
   return (
     <nav
@@ -45,6 +76,7 @@ export default function BottomNav() {
       {/* Sliding glass pill behind the active tab */}
       {activeIdx >= 0 && (
         <div
+          ref={pillRef}
           aria-hidden
           className="absolute pointer-events-none"
           style={{
@@ -54,13 +86,11 @@ export default function BottomNav() {
             background:   'rgb(var(--rgb-ink) / 0.08)',
             boxShadow:    'inset 0 0.5px 0 var(--glass-hi), 0 0 0 0.5px rgb(var(--rgb-ink) / 0.05)',
             transform:    `translateX(${activeIdx * 100}%)`,
-            transition:   SLIDE,
-            willChange:   'transform',
           }}
         />
       )}
 
-      {tabs.map(({ href, label, Icon }) => {
+      {tabs.map(({ href, label, Icon }, i) => {
         const active = pathname === href || pathname.startsWith(href + '/')
         return (
           <a
@@ -70,7 +100,12 @@ export default function BottomNav() {
             // added the whole tap's length before anything moved
             onPointerDown={e => {
               if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
-              if (!active) { haptic('tap'); navigateTab(href) }
+              if (active) return
+              haptic('tap')
+              // Pill first, screen a frame later, so the glide is already
+              // running on the compositor when the new screen renders
+              moveTo(i)
+              requestAnimationFrame(() => requestAnimationFrame(() => navigateTab(href)))
             }}
             onClick={e => {
               // Modified clicks (open in new tab, desktop) keep the browser's behavior

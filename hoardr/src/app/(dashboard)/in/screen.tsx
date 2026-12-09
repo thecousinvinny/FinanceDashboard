@@ -210,6 +210,7 @@ export default function InPage() {
   const periodRef = useRef<Period>(period)
   periodRef.current = period
   const loadedPeriodRef = useRef('')
+  const [listKey, setListKey] = useState('')
   usePillSwipe(tab, setTab, PILL_OPTIONS)
   type InCache = { cards: Card[]; banks: Bank[]; streams: RevenueStreamConfig[]; transfers: Transfer[] }
   type IncomeCache = { list: IncomeRow[]; recent: IncomeRow[]; hasMore: boolean }
@@ -399,6 +400,7 @@ export default function InPage() {
       const pk = `${p.kind}:${p.start}:${p.end}`
       const periodChanged = loadedPeriodRef.current !== pk
       loadedPeriodRef.current = pk
+      if (periodChanged) setListKey(pk)
       if (periodChanged || rowSig(rows) !== rowSig(cur.slice(0, rows.length)) || (cur.length < rows.length)) {
         incomeListRef.current = rows
         setIncomeList(rows)
@@ -1020,7 +1022,7 @@ export default function InPage() {
 
   return (
     <>
-      <div className="min-h-screen bg-bg-base tab-enter">
+      <div className="min-h-screen bg-bg-base tab-enter" data-period-switching={!!listKey && listKey !== `${period.kind}:${period.start}:${period.end}`}>
         <PullIndicator indicatorRef={pullRef} refreshing={pullRefreshing} />
         <div style={{ height: 'calc(env(safe-area-inset-top, 44px) + 8px)' }} />
 
@@ -1099,8 +1101,8 @@ export default function InPage() {
         {/* ── History ─────────────────────────────────────────────────────── */}
         {!loading && tab === 'History' && (
           <>
-          {!q && <IncomeBarChart incomeList={recentIncome} period={period} />}
-          <div className="mx-4 mt-4 space-y-5">
+          {!q && <div className="period-dim"><IncomeBarChart incomeList={recentIncome} period={period} /></div>}
+          <div key={q ? 'search' : listKey} className={cn('mx-4 mt-4 space-y-5 period-dim', !q && listKey && 'period-list-in')}>
             {incomeLoading ? (
               <div className="space-y-2">
                 {[1, 2, 3].map(i => (

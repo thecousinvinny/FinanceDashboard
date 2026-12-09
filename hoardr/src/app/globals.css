@@ -885,3 +885,14 @@ html.slate-mist .hero-sheen { background: linear-gradient(105deg, transparent 30
 }
 .period-swap { animation: period-swap 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) { .period-swap { animation: none; } }
+
+/* Period switch: what's on screen dims while the new period loads, then the
+   new list rises in (opacity / transform only) */
+.period-dim { transition: opacity 220ms ease; }
+[data-period-switching="true"] .period-dim { opacity: 0.4; }
+@keyframes period-list-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+.period-list-in { animation: period-list-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .period-list-in { animation: none; } }

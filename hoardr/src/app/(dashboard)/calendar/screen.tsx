@@ -146,10 +146,10 @@ const ListMonth = memo(function ListMonth({ year: y, month: m, events, todayStr,
             onMouseLeave={() => actions.current.clearSwipe()}
             // One layout whether or not the grid is open: switching padding and
             // label width on collapse shoved every row sideways
-            style={{ display: 'flex', alignItems: 'stretch', paddingLeft: 6, background: 'var(--color-bg-surface)', cursor: 'grab' }}
+            style={{ display: 'flex', alignItems: 'stretch', paddingLeft: 6, background: 'var(--color-bg-base)', cursor: 'grab' }}
           >
             {/* Day label — one grid column wide, so it lines up under the grid */}
-            <div style={{ width: 'calc((100vw - 12px) / 7)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--color-bg-surface)' }}>
+            <div style={{ width: 'calc((100vw - 12px) / 7)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--color-bg-base)' }}>
               <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontSize: 9, letterSpacing: '0.09em', textTransform: 'uppercase', lineHeight: 1.2, userSelect: 'none', whiteSpace: 'nowrap' }}>
                 <span style={{ color: isTod ? 'var(--accent)' : 'rgb(var(--rgb-ink) / 0.75)', fontWeight: 700 }}>{abbr}</span>
                 <span style={{ color: isTod ? 'var(--accent)' : 'rgb(var(--rgb-ink) / 0.25)', fontWeight: 500 }}>{' '}{day}</span>
@@ -160,7 +160,7 @@ const ListMonth = memo(function ListMonth({ year: y, month: m, events, todayStr,
             {/* Events */}
             <div
               onClick={() => actions.current.openCreate(ds)}
-              style={{ flex: 1, paddingLeft: 12, paddingRight: 14, paddingTop: 6, paddingBottom: 6, display: 'flex', flexDirection: 'column', gap: 2, minHeight: LIST_ROW_MIN_H, background: stripe ? 'var(--color-bg-surface)' : 'var(--color-bg-elevated)', cursor: 'text' }}>
+              style={{ flex: 1, paddingLeft: 12, paddingRight: 14, paddingTop: 6, paddingBottom: 6, display: 'flex', flexDirection: 'column', gap: 2, minHeight: LIST_ROW_MIN_H, background: stripe ? 'rgb(var(--rgb-ink) / 0.025)' : 'transparent', cursor: 'text' }}>
               {evs.map((ev, idx) => {
                 const bar  = ev.color ?? DETAIL_DOT[ev.type]
                 const M    = 'var(--font-montserrat)'
@@ -2558,7 +2558,7 @@ const suppressPrepend   = useRef(true)   // true initially — cleared after scr
           <div style={{ width: '100vw', height: '100%', flex: 'none', display: 'flex', flexDirection: 'column', background: 'var(--color-bg-base)', userSelect: 'none', paddingTop: SAFE_TOP, boxSizing: 'border-box' }}>
 
             {/* Compact month grid — collapsible */}
-            <div ref={gridWrapRef} style={{ height: gridH, overflow: 'hidden', flexShrink: 0, background: 'var(--color-bg-surface)' }}>
+            <div ref={gridWrapRef} style={{ height: gridH, overflow: 'hidden', flexShrink: 0, background: 'var(--color-bg-base)' }}>
               <div style={{ height: GRID_EXPANDED, display: 'flex', flexDirection: 'column' }}>
                 {/* Month header */}
                 <div style={{ display: 'flex', alignItems: 'center', paddingLeft: 16, paddingRight: 56, paddingTop: 12, paddingBottom: 6, flexShrink: 0 }}>

@@ -172,6 +172,7 @@ export default function OutPage() {
   const supabase      = useMemo(() => createClient(), [])
   const loadGen              = useRef(0)
   const loadedPeriodRef      = useRef('')
+  const [listKey, setListKey] = useState('')   // the period the shown list belongs to
   const abortRef             = useRef<AbortController | null>(null)
   const txListRef            = useRef<SeedTx[]>(cachedTx ?? [])
   const dataSigRef           = useRef('')
@@ -274,6 +275,7 @@ export default function OutPage() {
       const cur = txListRef.current
       const periodChanged = loadedPeriodRef.current !== periodKey(p)
       loadedPeriodRef.current = periodKey(p)
+      if (periodChanged) setListKey(periodKey(p))
       if (periodChanged || cur.length < rows.length || JSON.stringify(rows) !== JSON.stringify(cur.slice(0, rows.length))) {
         setTxList(rows)
         offsetRef.current = expenses?.length ?? 0
@@ -808,7 +810,7 @@ export default function OutPage() {
 
   return (
   <>
-    <div className="min-h-screen bg-bg-base tab-enter">
+    <div className="min-h-screen bg-bg-base tab-enter" data-period-switching={!!listKey && listKey !== periodKey(period)}>
 
       <PullIndicator indicatorRef={pullRef} refreshing={pullRefreshing} />
       <div style={{ height: 'calc(env(safe-area-inset-top, 44px) + 8px)' }} />
@@ -946,7 +948,7 @@ export default function OutPage() {
         const breakdown = expStatCard === 'spent' ? catBreakdown : savedCatBreakdown
         if (breakdown.length === 0) return null
         return (
-          <div className="mx-4 mt-6 px-1">
+          <div className="mx-4 mt-6 px-1 period-dim">
             <p className="text-[9px] font-medium tracking-[0.12em] uppercase text-ink-faint mb-3">
               {expStatCard === 'spent' ? 'Spent by category' : 'Discounts by category'}
             </p>
@@ -964,7 +966,7 @@ export default function OutPage() {
         const spanDays = period.kind === 'all' ? Infinity
           : Math.round((new Date(period.end).getTime() - new Date(period.start).getTime()) / 86_400_000) + 1
         return (
-          <div className="mx-4 mt-6 px-1">
+          <div className="mx-4 mt-6 px-1 period-dim">
             <p className="text-[9px] font-medium tracking-[0.12em] uppercase text-ink-faint mb-3">
               {subStatCard === 'paid' ? 'Paid by category' : 'Active subscriptions per month'}
             </p>
@@ -1051,7 +1053,7 @@ export default function OutPage() {
 
       {/* ── Expenses ─────────────────────────────────────────────────────── */}
       {!loading && tab === 'Expenses' && (
-        <div className="mx-4 mt-5 space-y-5">
+        <div key={q ? 'search' : listKey} className={cn('mx-4 mt-5 space-y-5 period-dim', !q && listKey && 'period-list-in')}>
           {groups.length === 0 && (
             <div className="py-12 text-center text-ink-faint text-[13px]">
               {searching ? 'Searching all history…' : q ? `No expenses match “${query.trim()}”.` : `No expenses in ${periodLabel(period)}.`}

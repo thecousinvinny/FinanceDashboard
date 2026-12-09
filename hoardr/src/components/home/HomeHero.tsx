@@ -1,5 +1,7 @@
 'use client'
 
+import { useToday } from '@/lib/use-today'
+
 import { useState, useRef, useEffect } from 'react'
 import { PaceChart, type HeroSeries } from './PaceChart'
 import { SlotNumber } from '@/components/ui/SlotNumber'
@@ -30,6 +32,8 @@ const SHEEN_GAP_MS = 10 * 60_000
 let lastSheenAt = 0
 
 export function HomeHero({ spent, month, year, greeting, live }: Props) {
+  const today     = useToday()
+  const dateLabel = today.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
   const [hoverIdx, setHoverIdx] = useState<number | null>(null)
   const [view,     setView]     = useState<'month' | 'year'>('month')
 
@@ -232,6 +236,10 @@ export function HomeHero({ spent, month, year, greeting, live }: Props) {
               </button>
             ))}
           </div>
+          {/* Today, quietly, in the card's corner (the greeting has its own date line) */}
+          {!greeting && (
+            <p className="ml-auto text-[11px] font-medium text-ink-muted tracking-[-0.005em]">{dateLabel}</p>
+          )}
         </div>
 
         <div className="flex items-center gap-2.5 mb-3">{legend}</div>
