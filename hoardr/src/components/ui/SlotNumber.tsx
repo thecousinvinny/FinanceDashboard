@@ -45,8 +45,11 @@ function Drum({ digit, placeFromRight, totalDigits, spinAt, exact, late, dir }: 
   const show = (rolling: boolean) => {
     const strip = trackRef.current, still = staticRef.current
     if (!strip || !still) return
-    strip.style.visibility = rolling ? 'visible' : 'hidden'
-    still.style.visibility = rolling ? 'hidden' : 'visible'
+    // Never 'visible': an explicit visible beats a hidden ancestor, so digits
+    // on a hidden keep-alive screen (.screen-hidden) painted through onto the
+    // visible one. Clearing the property inherits instead.
+    strip.style.visibility = rolling ? '' : 'hidden'
+    still.style.visibility = rolling ? 'hidden' : ''
   }
   useLayoutEffect(() => {
     const el = trackRef.current
