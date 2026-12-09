@@ -44,8 +44,17 @@ export function $fk(n: number | string | null | undefined): string {
 // ── Dates ──────────────────────────────────────────────────────────────────
 
 /** Today as YYYY-MM-DD in PST/PDT (hardcoded to match original app behaviour) */
+// A time-zone date format is slow on iOS Safari (it builds an Intl formatter
+// each call), and localToday() sits on render paths now (the period lens reads
+// it on every render of Out, In and its bar). Cached for 15s per zone.
+const todayCache = new Map<string, { at: number; v: string }>()
 export function localToday(tz = 'America/Los_Angeles'): string {
-  return new Date().toLocaleDateString('en-CA', { timeZone: tz })
+  const now = Date.now()
+  const hit = todayCache.get(tz)
+  if (hit && now - hit.at < 15_000) return hit.v
+  const v = new Date(now).toLocaleDateString('en-CA', { timeZone: tz })
+  todayCache.set(tz, { at: now, v })
+  return v
 }
 
 /** "Today" / "Yesterday" / "Mon" / "May 5" from "2026-05-05" */

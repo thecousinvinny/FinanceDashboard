@@ -24,18 +24,29 @@ const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)'
  * same frame as the screen switch got swallowed by the heavier screens'
  * render (Hoard → Calendar just snapped).
  */
-function glide(el: HTMLElement, from: number, to: number) {
+let running: Animation | null = null
+function glide(el: HTMLElement, from: number, to: number, quick: boolean) {
   const dist = Math.abs(to - from)
   if (!dist) return
-  el.getAnimations().forEach(a => a.cancel())
-  const mid = from + (to - from) * 0.5
-  const stretch = 1 + Math.min(0.5, 0.18 * dist)
-  el.animate([
-    { transform: `translateX(${from * 100}%) scale(1, 1)` },
-    { transform: `translateX(${mid * 100}%) scale(${stretch}, 0.9)`, offset: 0.45 },
-    { transform: `translateX(${to * 100}%) scale(1, 1)` },
-  ], { duration: 380 + 60 * Math.min(dist, 3), easing: EASE })
+  // Never stack animations: rapid taps reuse one at a time
+  running?.cancel()
+  running = quick
+    // Tapping through fast: a plain short slide, no blob
+    ? el.animate([
+        { transform: `translateX(${from * 100}%)` },
+        { transform: `translateX(${to * 100}%)` },
+      ], { duration: 200, easing: EASE })
+    : el.animate([
+        { transform: `translateX(${from * 100}%) scale(1, 1)` },
+        { transform: `translateX(${(from + to) * 50}%) scale(${1 + Math.min(0.5, 0.18 * dist)}, 0.9)`, offset: 0.45 },
+        { transform: `translateX(${to * 100}%) scale(1, 1)` },
+      ], { duration: 380 + 60 * Math.min(dist, 3), easing: EASE })
+  const a = running
+  a.onfinish = a.oncancel = () => { if (running === a) running = null }
 }
+
+let lastTapAt = -Infinity
+let pendingNav = 0
 
 /**
  * Floating frosted-glass tab bar (iOS-style capsule). Content scrolls
@@ -50,9 +61,9 @@ export default function BottomNav() {
   const pillRef   = useRef<HTMLDivElement>(null)
   const shownIdx  = useRef(activeIdx)   // where the pill is (or is gliding to)
 
-  const moveTo = (idx: number) => {
+  const moveTo = (idx: number, quick = false) => {
     const el = pillRef.current
-    if (el && shownIdx.current >= 0 && idx >= 0 && idx !== shownIdx.current) glide(el, shownIdx.current, idx)
+    if (el && shownIdx.current >= 0 && idx >= 0 && idx !== shownIdx.current) glide(el, shownIdx.current, idx, quick)
     shownIdx.current = idx
   }
   // Switches that didn't start from a tap here (Profile, back, a link)
@@ -86,6 +97,7 @@ export default function BottomNav() {
             background:   'rgb(var(--rgb-ink) / 0.08)',
             boxShadow:    'inset 0 0.5px 0 var(--glass-hi), 0 0 0 0.5px rgb(var(--rgb-ink) / 0.05)',
             transform:    `translateX(${activeIdx * 100}%)`,
+            willChange:   'transform',   // one small permanent layer: no promote/demote per tap
           }}
         />
       )}
@@ -100,12 +112,19 @@ export default function BottomNav() {
             // added the whole tap's length before anything moved
             onPointerDown={e => {
               if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
-              if (active) return
+              if (active && !pendingNav) return
               haptic('tap')
+              const now = performance.now()
+              const quick = now - lastTapAt < 450
+              lastTapAt = now
               // Pill first, screen a frame later, so the glide is already
-              // running on the compositor when the new screen renders
-              moveTo(i)
-              requestAnimationFrame(() => requestAnimationFrame(() => navigateTab(href)))
+              // running on the compositor when the new screen renders. Taps
+              // inside that window coalesce: only the last one switches screens.
+              moveTo(i, quick)
+              cancelAnimationFrame(pendingNav)
+              pendingNav = requestAnimationFrame(() => {
+                pendingNav = requestAnimationFrame(() => { pendingNav = 0; navigateTab(href) })
+              })
             }}
             onClick={e => {
               // Modified clicks (open in new tab, desktop) keep the browser's behavior
