@@ -1018,7 +1018,7 @@ export default function OutPage() {
         const breakdown = expStatCard === 'spent' ? catBreakdown : savedCatBreakdown
         if (breakdown.length === 0) return null
         return (
-          <div className="mx-4 mt-4 bg-bg-surface border border-ink/[0.06] rounded-card px-4 py-3">
+          <div className="mx-4 mt-6 px-1">
             <p className="text-[9px] font-medium tracking-[0.12em] uppercase text-ink-faint mb-3">
               {expStatCard === 'spent' ? 'Spent This Month by Category' : 'Discounts This Month by Category'}
             </p>
@@ -1036,7 +1036,7 @@ export default function OutPage() {
         const now = new Date()
         const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
         return (
-          <div className="mx-4 mt-4 bg-bg-surface border border-ink/[0.06] rounded-card px-4 py-3">
+          <div className="mx-4 mt-6 px-1">
             <p className="text-[9px] font-medium tracking-[0.12em] uppercase text-ink-faint mb-3">
               {subStatCard === 'month' ? 'Paid This Month by Category' : 'Paid This Year by Category'}
             </p>
@@ -1097,7 +1097,7 @@ export default function OutPage() {
         )
       })()}
       {!loading && !q && tab === 'Wishlist' && wishCatBreakdown.length > 0 && (
-        <div className="mx-4 mt-4 bg-bg-surface border border-ink/[0.06] rounded-card px-4 py-3">
+        <div className="mx-4 mt-6 px-1">
           <p className="text-[9px] font-medium tracking-[0.12em] uppercase text-ink-faint mb-3">Wish List by Category</p>
           <div className="space-y-2">
             {wishCatBreakdown.map((cat, i) => (

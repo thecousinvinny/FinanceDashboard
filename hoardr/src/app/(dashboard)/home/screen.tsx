@@ -23,6 +23,7 @@ import { Truck, PlusCircle, Star, ArrowUpCircle } from 'lucide-react'
 import { GlobalFAB } from '@/components/ui/GlobalFAB'
 import { useOnScreenReturn, useScreenActive, useScreenReady } from '@/lib/tab-nav'
 import { LoadBars } from '@/components/ui/LoadBars'
+import { useToday } from '@/lib/use-today'
 import { sameAsLast } from '@/lib/same-data'
 import { ActivityDetailSheet, type ActivityRef } from '@/components/home/ActivityDetailSheet'
 
@@ -103,6 +104,8 @@ export default function HomePage() {
   const [upcoming,      setUpcoming]      = useState<UpcomingSub[]>(cached?.upcoming ?? [])
   const [enRoute,       setEnRoute]       = useState<EnRouteItem[]>(cached?.enRoute ?? [])
   const [feed,          setFeed]          = useState<ActivityFeed>(cached?.feed ?? EMPTY_FEED)
+  const today     = useToday()
+  const dateLabel = today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
   const [loadingMore,   setLoadingMore]   = useState(false)
   const [heroMonth,          setHeroMonth]          = useState<HeroSeries>(cached?.heroMonth ?? EMPTY_SERIES)
   const [heroYear,           setHeroYear]           = useState<HeroSeries>(cached?.heroYear ?? EMPTY_SERIES)
@@ -459,10 +462,13 @@ export default function HomePage() {
 
       <PullIndicator indicatorRef={pullRef} refreshing={pullRefreshing} />
 
-      <div style={{ height: 'calc(env(safe-area-inset-top, 44px) + 8px)' }} />
+      {/* The date, quietly, in the band beside the avatar */}
+      <div className="flex items-center px-5 select-none" style={{ height: 'calc(env(safe-area-inset-top, 44px) + 46px)', paddingTop: 'calc(env(safe-area-inset-top, 44px) + 10px)' }}>
+        <p className="text-[13px] font-medium text-ink-muted leading-none tracking-[-0.005em]">{dateLabel}</p>
+      </div>
 
       {loading && (
-        <div className="mx-4 mt-5 flex flex-col gap-3">
+        <div className="mx-4 mt-2 flex flex-col gap-3">
           <div className="h-[220px] rounded-card bg-bg-surface border border-ink/[0.06] animate-pulse" />
           <div className="h-[340px] rounded-card bg-bg-surface border border-ink/[0.06] animate-pulse" />
         </div>

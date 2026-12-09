@@ -182,7 +182,7 @@ export function HomeHero({ spent, month, year, greeting, live }: Props) {
 
   return (
     <div
-      className={`${greeting ? '' : 'mx-4 mt-5 '}bg-bg-surface border border-ink/[0.06] rounded-card overflow-hidden`}
+      className={`${greeting ? '' : 'mx-4 mt-2 '}bg-bg-surface border border-ink/[0.06] rounded-card overflow-hidden`}
       style={{ position: 'relative', height: 292, visibility: flying ? 'hidden' : undefined }}
       data-home-hero={greeting ? undefined : ''}
       onTouchStartCapture={onTouchStartCapture}

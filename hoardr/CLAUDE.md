@@ -47,7 +47,7 @@ Home, Out, In, Calendar, Profile and Settings live in `<route>/screen.tsx`; thei
 
 | Route | Label | Feature |
 |---|---|---|
-| `/home` | Hoard | Spend-pace hero (vs last month) + stats, upcoming bills, recent activity |
+| `/home` | Hoard | Date line (muted, beside the avatar, `useToday`), spend-pace hero (vs last month) + stats, upcoming bills, recent activity |
 | `/money` | Out | 30-day bar chart + expense/income feed with filter |
 | `/in` | In | Income list + Cards + Banks (three-tab PillGroup) |
 | `/calendar` | Calendar | Compact month grid (phone) / Notion-style infinite grid (iPad+) |
@@ -195,6 +195,8 @@ Module-level emitter — call from anywhere. `<ToastContainer />` mounted in `(d
 - `home/PaceChart.tsx` — running spend as a soft gold area (horizontal-tangent Béziers, peak-anchored gradient) with last month's running spend as a dashed line + faint fill behind it, and a today dot (`.greet-pop` + `.greet-pulse`) after the clip reveal. Gradients use `gradientUnits="userSpaceOnUse"` and per-chart ids from `useId()` — the month and year charts share the document, and a shared `#pace-grad` made the year chart paint with the month's gradient. Colors read via `getComputedStyle` (not inline `var()` — WebKit SVG). Touch via native `addEventListener` `{ passive: false }`; 300ms long-press → scrub.
 
 ## Inline hero components (defined in-file, not extracted)
+
+**No page titles on any tab, and charts sit on the page** — Out's category breakdowns and In's `IncomeBarChart` have no card behind them (just a section label and the bars); stat tiles and lists keep their cards.
 
 - `DailyBarChart` (money page) — 30-day net bars, RAF height transition
 - `CategoryPillBar` (money page) — 32px animated pill bar. Track `#1C1F22`, gold gradient fill. `variant='emerald'` switches to emerald gradient. `onClick` + `isExpanded` adds a rotating `›` chevron and toggles a max-height drilldown list below.

@@ -131,7 +131,7 @@ function IncomeBarChart({ incomeList }: { incomeList: IncomeRow[] }) {
   }, [visit])
 
   return (
-    <div className="mx-4 mt-4 bg-bg-surface border border-ink/[0.06] rounded-card px-4 py-3">
+    <div className="mx-4 mt-6 px-1">
       <p className="text-[9px] font-medium tracking-[0.12em] uppercase text-ink-faint mb-3">Last 6 Months</p>
       <div className="space-y-2">
         {months.map((m, i) => {
