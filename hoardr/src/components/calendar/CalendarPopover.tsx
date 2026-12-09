@@ -85,7 +85,7 @@ const GLASS: React.CSSProperties = {
 }
 const DIV   = 'rgb(var(--rgb-ink) / 0.1)'
 const MUTED = 'rgb(var(--rgb-ink-muted))'
-const GOLD  = '#C9A84C'
+const GOLD  = 'var(--accent)'
 
 const REPEAT_OPTIONS = [
   { label: 'No repeat',   value: '' },
@@ -963,8 +963,8 @@ export function CalendarPopover({
                 )}
 
                 {customOpen && (() => {
-                  const seg = (active: boolean): React.CSSProperties => ({ flex: 1, padding: '6px 4px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600, fontFamily: 'var(--font-montserrat)', background: active ? GOLD : 'rgb(var(--rgb-ink) / 0.06)', color: active ? '#1a1200' : 'var(--color-ink)' })
-                  const chip = (active: boolean): React.CSSProperties => ({ borderRadius: 7, border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600, fontFamily: 'var(--font-montserrat)', background: active ? GOLD : 'rgb(var(--rgb-ink) / 0.06)', color: active ? '#1a1200' : 'var(--color-ink)' })
+                  const seg = (active: boolean): React.CSSProperties => ({ flex: 1, padding: '6px 4px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600, fontFamily: 'var(--font-montserrat)', background: active ? GOLD : 'rgb(var(--rgb-ink) / 0.06)', color: active ? 'var(--accent-ink)' : 'var(--color-ink)' })
+                  const chip = (active: boolean): React.CSSProperties => ({ borderRadius: 7, border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600, fontFamily: 'var(--font-montserrat)', background: active ? GOLD : 'rgb(var(--rgb-ink) / 0.06)', color: active ? 'var(--accent-ink)' : 'var(--color-ink)' })
                   const step: React.CSSProperties = { width: 26, height: 26, borderRadius: 7, background: 'rgb(var(--rgb-ink) / 0.08)', border: 'none', color: 'var(--color-ink)', cursor: 'pointer', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }
                   const unit = rec.freq === 'DAILY' ? 'day' : rec.freq === 'WEEKLY' ? 'week' : rec.freq === 'MONTHLY' ? 'month' : 'year'
                   const L = (t: string) => <p style={{ fontSize: 9, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: MUTED, margin: '0 0 6px' }}>{t}</p>
@@ -1037,7 +1037,7 @@ export function CalendarPopover({
 
                       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
                         <button onClick={() => setCustomOpen(false)} style={{ flex: 1, padding: '8px', borderRadius: 8, background: 'rgb(var(--rgb-ink) / 0.06)', border: 'none', color: 'var(--color-ink)', fontSize: 13, fontWeight: 500, cursor: 'pointer', fontFamily: 'var(--font-montserrat)' }}>Back</button>
-                        <button onClick={() => { chooseRule(recToRule(rec)); setCustomOpen(false); setRepeatOpen(false) }} style={{ flex: 1, padding: '8px', borderRadius: 8, background: GOLD, border: 'none', color: '#1a1200', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-montserrat)' }}>Set repeat</button>
+                        <button onClick={() => { chooseRule(recToRule(rec)); setCustomOpen(false); setRepeatOpen(false) }} style={{ flex: 1, padding: '8px', borderRadius: 8, background: GOLD, border: 'none', color: 'var(--accent-ink)', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-montserrat)' }}>Set repeat</button>
                       </div>
                     </div>
                   )

@@ -76,7 +76,7 @@ function Chips<T extends string | number>({ items, labels, on, toggle, cols }: {
         <button key={String(v)} type="button" onClick={() => { haptic('tap'); toggle(v) }}
           className="h-[36px] rounded-[9px] text-[13px] font-semibold transition-colors"
           style={on(v)
-            ? { background: 'linear-gradient(160deg, #E9CD7A, #D4AF37 45%, #B08A2A)', color: '#1a1200' }
+            ? { background: 'var(--accent-grad)', color: 'var(--accent-ink)' }
             : { background: 'rgb(var(--rgb-ink) / 0.07)', color: 'rgb(var(--rgb-ink-muted))' }}>
           {labels[i]}
         </button>

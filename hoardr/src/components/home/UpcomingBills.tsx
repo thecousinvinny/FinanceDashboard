@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { categoryIdFor } from '@/lib/category-meta'
 import { RefreshCw, CheckCircle, XCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { SwipeToDelete } from '@/components/ui/SwipeToDelete'
@@ -43,14 +44,7 @@ export function UpcomingBills({ initial, onPaid }: { initial: UpcomingSub[]; onP
     if (!user) return
 
     const categoryName = sub.category ?? 'Subscriptions'
-    const { data: existingCat } = await supabase
-      .from('categories').select('id').eq('user_id', user.id).eq('name', categoryName).maybeSingle()
-    let categoryId: string | null = existingCat?.id ?? null
-    if (!categoryId) {
-      const { data: created } = await supabase
-        .from('categories').insert({ user_id: user.id, name: categoryName }).select('id').single()
-      categoryId = created?.id ?? null
-    }
+    const categoryId = await categoryIdFor(supabase, user.id, categoryName)
 
     await Promise.all([
       supabase.from('expenses').insert({

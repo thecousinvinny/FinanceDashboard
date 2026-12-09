@@ -95,7 +95,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
       onClick={() => { haptic('tap'); onChange(!checked) }}
       className="relative flex-shrink-0 w-[51px] h-[31px] rounded-full"
       style={{
-        background: checked ? '#D4AF37' : 'rgb(var(--rgb-ink) / 0.16)',
+        background: checked ? 'var(--accent)' : 'rgb(var(--rgb-ink) / 0.16)',
         transition: 'background 0.25s ease',
       }}
     >
@@ -185,7 +185,7 @@ export function AmountHero({ value, onChange, inputRef, onEnter, caption, autoFo
             'amount-hero bg-transparent outline-none text-center font-semibold tracking-[-0.03em] tabular-nums',
             muted ? 'text-ink-muted' : 'text-ink',
           )}
-          style={{ fontSize: 52, lineHeight: 1.1, width: `${Math.max(1, shown.length) * 0.64 + 0.2}em`, maxWidth: '80vw', caretColor: '#D4AF37' }}
+          style={{ fontSize: 52, lineHeight: 1.1, width: `${Math.max(1, shown.length) * 0.64 + 0.2}em`, maxWidth: '80vw', caretColor: 'var(--accent)' }}
         />
       </label>
       {caption && <div className="mt-1 text-[13px] text-ink-muted">{caption}</div>}
@@ -252,7 +252,7 @@ export function ChoiceChips<T extends string>({ options, value, onChange, labels
             onClick={() => { haptic('tap'); onChange(o) }}
             className={cn(
               'h-[32px] px-3.5 rounded-full text-[14px] transition-colors select-none',
-              active ? 'bg-gold text-[#1a1200] font-semibold' : 'text-ink',
+              active ? 'bg-gold text-[var(--accent-ink)] font-semibold' : 'text-ink',
             )}
             style={active ? undefined : { background: 'rgb(var(--rgb-ink) / 0.08)' }}
           >

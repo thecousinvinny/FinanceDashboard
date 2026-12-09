@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
+import { categoryIdFor } from '@/lib/category-meta'
 import { createClient } from '@/lib/supabase/client'
 import { localToday, $fd, fmtDate, haptic } from '@/lib/utils'
 import { CategoryIcon } from '@/components/ui/CategoryIcon'
@@ -371,21 +372,28 @@ export default function HomePage() {
   const { indicatorRef: pullRef, refreshing: pullRefreshing } =
     usePullToRefresh(loadData)
 
+  const dropTemp = () => setFeed(f => {
+    const tmp = (r: ActivityRow) => r.id.startsWith('tmp-')
+    return f.exp.some(tmp) || f.inc.some(tmp) ? { ...f, exp: f.exp.filter(r => !tmp(r)), inc: f.inc.filter(r => !tmp(r)) } : f
+  })
+
   async function handleAdd(tx: SeedTx) {
     showToast(`${tx.name} added`, { type: 'add' })
+    // On the list the moment you tap Add; the reload swaps in the real row
+    // (same text, so SwipeToDelete doesn't replay its arrival)
+    const isInc = tx.type === 'Income'
+    const temp: ActivityRow = {
+      id: `tmp-${Date.now()}`, name: tx.name, amount: isInc ? tx.amount : -tx.amount, date: tx.date,
+      created: new Date().toISOString(), category: tx.category, isIncome: isInc,
+      isSub: !isInc && upcoming.some(u => u.name.toLowerCase() === tx.name.toLowerCase()),
+    }
+    setFeed(f => isInc ? { ...f, inc: [temp, ...f.inc] } : { ...f, exp: [temp, ...f.exp] })
 
     const user = await requireUser(supabase, 'add transaction')
-    if (!user) return
+    if (!user) { dropTemp(); return }
 
     if (tx.type === 'Expense') {
-      const { data: existing } = await supabase
-        .from('categories').select('id').eq('user_id', user.id).eq('name', tx.category).maybeSingle()
-      let categoryId: string | null = existing?.id ?? null
-      if (!categoryId) {
-        const { data: created } = await supabase
-          .from('categories').insert({ user_id: user.id, name: tx.category }).select('id').single()
-        categoryId = created?.id ?? null
-      }
+      const categoryId = await categoryIdFor(supabase, user.id, tx.category)
       const { error } = await supabase.from('expenses').insert({
         user_id:     user.id,
         name:        tx.name,
@@ -411,6 +419,7 @@ export default function HomePage() {
     }
 
     await loadData()
+    dropTemp()   // a failed write (or a reload that changed nothing) leaves it behind
   }
 
   async function handleAddWish(item: NewWishItem) {
@@ -507,7 +516,7 @@ export default function HomePage() {
             {activity.length > 0 ? (
               <div className="bg-bg-surface border border-ink/[0.06] rounded-card overflow-hidden divide-y divide-ink/[0.04]">
                 {activity.map(row => (
-                  <SwipeToDelete key={row.id} onTap={() => { haptic('tap'); setDetailItem(row) }}>
+                  <SwipeToDelete key={row.id} onTap={() => { if (row.id.startsWith('tmp-')) return; haptic('tap'); setDetailItem(row) }}>
                   <div className="w-full text-left flex items-center gap-3 px-4 py-3.5 select-none cursor-pointer">
                     <div className="w-10 h-10 rounded-[12px] bg-bg-overlay ring-1 ring-ink/[0.06] flex items-center justify-center flex-shrink-0">
                       <CategoryIcon

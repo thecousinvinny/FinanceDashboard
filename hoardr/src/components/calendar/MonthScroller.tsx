@@ -209,7 +209,7 @@ const MonthBlock = memo(function MonthBlock({ k, year, month, wsMon, selected, t
         <span style={{
           gridColumn: `${lead + 1} / span 3`, justifySelf: 'start', paddingLeft: 'calc((100% / 3 - 26px) / 2)',
           fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', lineHeight: 1, paddingBottom: 4,
-          color: isThisMonth ? '#D4AF37' : 'rgb(var(--rgb-ink))', fontFamily: 'var(--font-montserrat)',
+          color: isThisMonth ? 'var(--accent)' : 'rgb(var(--rgb-ink))', fontFamily: 'var(--font-montserrat)',
         }}>{name}</span>
       </div>
       <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gridTemplateRows: `repeat(${WEEKS}, 1fr)` }}>
@@ -225,8 +225,8 @@ const MonthBlock = memo(function MonthBlock({ k, year, month, wsMon, selected, t
               onClick={() => onPickDay(ds)}
               style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: 'none', background: 'none', cursor: 'pointer', outline: 'none', gap: 2, minWidth: 0, padding: 0, touchAction: 'manipulation' }}
             >
-              <div style={{ width: 26, height: 26, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: isToday ? '#D4AF37' : isSel ? 'rgba(212,175,55,0.15)' : 'transparent', flexShrink: 0 }}>
-                <span style={{ fontSize: 12, fontWeight: isToday ? 700 : isSel ? 600 : 400, color: isToday ? '#000' : isSel ? '#D4AF37' : 'rgb(var(--rgb-ink) / 0.72)', fontFamily: 'var(--font-montserrat)', lineHeight: 1 }}>{day}</span>
+              <div style={{ width: 26, height: 26, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: isToday ? 'var(--accent)' : isSel ? 'rgb(var(--accent-rgb) / 0.15)' : 'transparent', flexShrink: 0 }}>
+                <span style={{ fontSize: 12, fontWeight: isToday ? 700 : isSel ? 600 : 400, color: isToday ? 'var(--accent-ink)' : isSel ? 'var(--accent)' : 'rgb(var(--rgb-ink) / 0.72)', fontFamily: 'var(--font-montserrat)', lineHeight: 1 }}>{day}</span>
               </div>
               <div style={{ display: 'flex', gap: 2, height: 3, flexShrink: 0 }}>
                 {dots.map((c, di) => <span key={di} style={{ width: 3, height: 3, borderRadius: '50%', background: c, flexShrink: 0 }} />)}

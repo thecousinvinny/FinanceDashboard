@@ -5,7 +5,7 @@ import { subscribeToasts, dismissToast, type ToastItem } from '@/lib/toast'
 
 const DOT: Record<string, string> = {
   add:     '#22c55e',
-  payment: '#D4AF37',
+  payment: 'var(--accent)',
   delete:  '#ef4444',
 }
 
@@ -56,7 +56,7 @@ function Toast({ item }: { item: ToastItem }) {
     }}>
       <span style={{
         width: 7, height: 7, borderRadius: '50%', background: DOT[item.type], flexShrink: 0,
-        boxShadow: `0 0 8px ${DOT[item.type]}80`,
+        boxShadow: `0 0 8px color-mix(in srgb, ${DOT[item.type]} 50%, transparent)`,
       }} />
       <span style={{ fontSize: 13, fontWeight: 500, color: 'rgb(var(--rgb-ink) / 0.92)', fontFamily: M, whiteSpace: 'nowrap', flex: 1 }}>
         {item.message}
@@ -64,7 +64,7 @@ function Toast({ item }: { item: ToastItem }) {
       {item.undo && (
         <button
           onClick={() => dismiss('undo')}
-          style={{ fontSize: 13, fontWeight: 700, color: '#D4AF37', background: 'none', border: 'none',
+          style={{ fontSize: 13, fontWeight: 700, color: 'var(--accent)', background: 'none', border: 'none',
                    padding: '0 6px', cursor: 'pointer', flexShrink: 0, fontFamily: M }}
         >
           Undo

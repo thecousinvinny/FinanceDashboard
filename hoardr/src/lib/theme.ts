@@ -10,17 +10,17 @@ export interface ThemeDef {
 }
 
 export const THEMES: ThemeDef[] = [
-  { id: 'obsidian',       label: 'Obsidian',       subtitle: 'Dark',  swatches: ['#0A0A0B', '#16161B', '#D4AF37'] },
-  { id: 'charcoal-slate', label: 'Charcoal Slate', subtitle: 'Dark',  swatches: ['#191B1F', '#21242A', '#D4AF37'] },
-  { id: 'slate-mist',     label: 'Slate Mist',     subtitle: 'Light', swatches: ['#EFF1F4', '#FFFFFF', '#A67C14'] },
-  { id: 'midnight-teal', label: 'Midnight Teal', subtitle: 'Dark',  swatches: ['#141414', '#1C1F22', 'linear-gradient(135deg, #2DD4BF, #22D3EE)'] },
+  { id: 'obsidian',       label: 'Obsidian',   subtitle: 'Black',  swatches: ['#0A0A0B', '#16161B', '#D4AF37'] },
+  { id: 'charcoal-slate', label: 'Graphite',   subtitle: 'Grey',   swatches: ['#161618', '#2C2C2F', '#E2BE5A'] },
+  { id: 'midnight-teal',  label: 'Midnight',   subtitle: 'Navy',   swatches: ['#090C14', '#181E2C', '#8CC8FF'] },
+  { id: 'slate-mist',     label: 'Slate Mist', subtitle: 'Light',  swatches: ['#EFF1F4', '#FFFFFF', '#A67C14'] },
 ]
 
 const THEME_BG: Record<Theme, string> = {
   'obsidian':       '#0A0A0B',
-  'charcoal-slate': '#191B1F',
+  'charcoal-slate': '#161618',
   'slate-mist':     '#EFF1F4',
-  'midnight-teal':  '#141414',
+  'midnight-teal':  '#090C14',
 }
 
 export function applyTheme(t: Theme) {

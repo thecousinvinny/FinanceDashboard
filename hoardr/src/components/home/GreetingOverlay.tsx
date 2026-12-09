@@ -497,7 +497,7 @@ export function GreetingOverlay() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
                 {upShown.map((u, i) => (
                   <div key={i} className="greet-rise" style={{ display: 'flex', alignItems: 'center', gap: 10, ['--d' as string]: `${460 + i * 70}ms` }}>
-                    <span style={{ width: 6, height: 6, borderRadius: '50%', flexShrink: 0, background: u.kind === 'pay' ? 'var(--sem-income)' : '#D4AF37' }} />
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', flexShrink: 0, background: u.kind === 'pay' ? 'var(--sem-income)' : 'var(--accent)' }} />
                     <span style={{ flex: 1, minWidth: 0, fontSize: 14.5, color: ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{u.title}</span>
                     <span style={{ fontSize: 12.5, color: muted }}>{dayLabel(u.date, todayStr)}</span>
                     <span style={{ width: 62, textAlign: 'right', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: u.kind === 'pay' ? 'var(--sem-income)' : ink }}>

@@ -5,9 +5,9 @@ import { cn } from '@/lib/utils'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const GOLD_GRADIENT = 'linear-gradient(160deg, #E9CD7A, #D4AF37 45%, #B08A2A)'
+const GOLD_GRADIENT = 'var(--accent-grad)'
 const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)'
-const GOLD = '#D4AF37'
+const GOLD = 'var(--accent)'
 
 interface Props {
   open:     boolean
@@ -107,7 +107,7 @@ export function MonthYearPicker({ open, year, month, onClose, onSelect }: Props)
                   <button
                     key={mn}
                     onClick={() => { onSelect(viewYear, i); onClose() }}
-                    className={cn(cellBase, selected ? 'text-[#1a1200]' : 'text-ink-muted')}
+                    className={cn(cellBase, selected ? 'text-[var(--accent-ink)]' : 'text-ink-muted')}
                     style={
                       selected   ? { background: GOLD_GRADIENT }
                       : isCurrent ? { boxShadow: `inset 0 0 0 1px ${GOLD}`, color: GOLD }
@@ -128,7 +128,7 @@ export function MonthYearPicker({ open, year, month, onClose, onSelect }: Props)
                   <button
                     key={y}
                     onClick={() => { setViewYear(y); setMode('month') }}
-                    className={cn(cellBase, selected ? 'text-[#1a1200]' : 'text-ink-muted')}
+                    className={cn(cellBase, selected ? 'text-[var(--accent-ink)]' : 'text-ink-muted')}
                     style={
                       selected   ? { background: GOLD_GRADIENT }
                       : isCurrent ? { boxShadow: `inset 0 0 0 1px ${GOLD}`, color: GOLD }

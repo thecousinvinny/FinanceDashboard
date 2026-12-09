@@ -183,11 +183,11 @@ export function GlobalFAB({ actions, primary }: { actions: FABAction[]; primary?
           width:  56,
           height: 56,
           zIndex: 47,
-          background: 'linear-gradient(160deg, #E9CD7A 0%, #D4AF37 45%, #B08A2A 100%)',
+          background: 'var(--accent-grad)',
           boxShadow: [
             'inset 0 1px 0 rgba(255,255,255,0.45)',      // top highlight
             'inset 0 -1px 0 rgba(0,0,0,0.12)',
-            '0 8px 24px rgba(212,175,55,0.30)',
+            '0 8px 24px rgb(var(--accent-rgb) / 0.30)',
             '0 2px 6px rgba(0,0,0,0.30)',
           ].join(', '),
           transform: pressed ? 'scale(0.9)' : 'scale(1)',
@@ -199,7 +199,7 @@ export function GlobalFAB({ actions, primary }: { actions: FABAction[]; primary?
       >
         <Icon
           size={single ? 23 : 26}
-          color="#1a1200"
+          color="var(--accent-ink)"
           strokeWidth={single ? 2.1 : 2.4}
           style={{
             transform:  open ? 'rotate(135deg)' : 'rotate(0deg)',

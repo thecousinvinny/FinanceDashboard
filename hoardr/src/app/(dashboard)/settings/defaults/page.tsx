@@ -6,6 +6,7 @@ import { ArrowLeft, CalendarDays, CreditCard, LayoutGrid, Landmark } from 'lucid
 import { createClient } from '@/lib/supabase/client'
 import { getAppPrefs, setAppPrefs } from '@/lib/app-prefs'
 import { reportDbError } from '@/lib/db-error'
+import { markDataChangedSoon } from '@/lib/data-version'
 import { expenseCategories } from '@/lib/data/transactions'
 import { Select } from '@/components/ui/Select'
 import { FormGroup, FormRow } from '@/components/ui/Form'
@@ -55,7 +56,8 @@ export default function DefaultsPage() {
     if (!uid) return
     const { error } = await supabase.from('cards').update({ is_default: false }).eq('user_id', uid)
     const { error: e2 } = id ? await supabase.from('cards').update({ is_default: true }).eq('id', id) : { error: null }
-    if (reportDbError(error ?? e2, 'save default card')) setCardId(prev)
+    if (reportDbError(error ?? e2, 'save default card')) { setCardId(prev); return }
+    markDataChangedSoon()
   }
 
   function pickBank(id: string | null) {
@@ -78,7 +80,7 @@ export default function DefaultsPage() {
           >
             <ArrowLeft size={18} strokeWidth={2} />
           </button>
-          <h1 className="text-[28px] font-bold tracking-[-0.02em] text-ink">Form defaults</h1>
+          <h1 className="text-[28px] font-bold tracking-[-0.02em] text-ink">Defaults</h1>
         </div>
 
         <FormGroup header="Expenses">

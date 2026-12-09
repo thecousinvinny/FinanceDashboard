@@ -196,7 +196,7 @@ export function Select({ value, onChange, children, className, style, trigger, .
                   display: 'flex', alignItems: 'center', gap: 8,
                   padding: '8px 10px', borderRadius: 8, cursor: o.disabled ? 'default' : 'pointer',
                   fontSize: 13.5, lineHeight: 1.3,
-                  color: o.disabled ? 'rgb(var(--rgb-ink) / 0.3)' : selected ? '#D4AF37' : 'var(--color-ink)',
+                  color: o.disabled ? 'rgb(var(--rgb-ink) / 0.3)' : selected ? 'var(--accent)' : 'var(--color-ink)',
                   fontWeight: selected ? 600 : 400,
                   background: i === active ? 'rgb(var(--rgb-ink) / 0.06)' : 'transparent',
                 }}

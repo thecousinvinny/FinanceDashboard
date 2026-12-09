@@ -9,7 +9,7 @@ import { haptic } from '@/lib/utils'
 
 const DOT: Record<ConnStatus['state'], string> = {
   ok:     'var(--sem-income)',
-  action: '#D4AF37',
+  action: 'var(--accent)',
   error:  '#ef4444',
   off:    'rgb(var(--rgb-ink) / 0.25)',
 }
@@ -90,8 +90,8 @@ export function ConnectionsGroup({ email }: { email: string | null }) {
                   type="button"
                   onClick={e => { e.stopPropagation(); runAction(c.id, s.action!.run) }}
                   disabled={busy === c.id}
-                  className="flex-shrink-0 h-[30px] px-3.5 rounded-full text-[14px] font-semibold text-[#1a1200] disabled:opacity-50"
-                  style={{ background: 'linear-gradient(160deg, #E9CD7A 0%, #D4AF37 45%, #B08A2A 100%)' }}
+                  className="flex-shrink-0 h-[30px] px-3.5 rounded-full text-[14px] font-semibold text-[var(--accent-ink)] disabled:opacity-50"
+                  style={{ background: 'var(--accent-grad)' }}
                 >
                   {busy === c.id ? '…' : s.action.label}
                 </button>

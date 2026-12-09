@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Check, CreditCard, LogOut, CalendarDays, Tag, Settings2, Palette, Smartphone, Monitor, Sunrise, DatabaseBackup, Sheet as SheetIcon } from 'lucide-react'
+import { ArrowLeft, Check, LogOut, CalendarDays, Tag, Settings2, Palette, Smartphone, Monitor, Sunrise, DatabaseBackup, Sheet as SheetIcon } from 'lucide-react'
 import { downloadBackup, downloadTransactionsCsv } from '@/lib/backup'
 import { UI_PREFS_SYNCED } from '@/lib/ui-prefs'
 import { showGreeting } from '@/components/home/GreetingOverlay'
@@ -16,13 +16,10 @@ import { getWeekStartsMonday, setWeekStartsMonday } from '@/lib/week-start'
 import { applySemanticColors } from '@/lib/semantic-colors'
 import { calFetch } from '@/lib/calendar'
 import { useOnScreenReturn, useScreenReady } from '@/lib/tab-nav'
-import { Sheet } from '@/components/ui/Sheet'
 import { FormGroup, FormRow, Segmented } from '@/components/ui/Form'
 
 const DEFAULT_PREFS: CalPrefs = { visibleTypes: ['sub', 'income'], googleCalendarIds: [] }
 const WEEK_START = ['Sun', 'Mon'] as const
-
-interface SettingsCard { id: string; name: string; last4: string | null }
 
 interface AuthSession {
   id:           string
@@ -85,11 +82,7 @@ export default function SettingsPage() {
   const [googleCals,           setGoogleCals]           = useState<GCalendar[]>([])
   const [calsLoading,          setCalsLoading]          = useState(false)
   const [calsError,            setCalsError]            = useState(false)
-  const [defaultCardOpen,      setDefaultCardOpen]      = useState(false)
-  const [defaultCardId,        setDefaultCardId]        = useState<string | null>(null)
   const [defaultCardName,      setDefaultCardName]      = useState<string | null>(null)
-  const [settingsCards,        setSettingsCards]        = useState<SettingsCard[]>([])
-  const [settingsCardsLoading, setSettingsCardsLoading] = useState(false)
   const [semColorsOpen,        setSemColorsOpen]        = useState(false)
   const [sessions,             setSessions]             = useState<AuthSession[]>([])
   const [sessionsLoading,      setSessionsLoading]      = useState(true)
@@ -132,19 +125,8 @@ export default function SettingsPage() {
   // Load current default card name on mount
   useEffect(() => {
     supabase.from('cards').select('id, name').eq('is_default', true).single()
-      .then(({ data }) => { if (data) { setDefaultCardId(data.id as string); setDefaultCardName(data.name as string) } })
+      .then(({ data }) => { if (data) setDefaultCardName(data.name as string) })
   }, [supabase])
-
-  // Lazily load all cards when the picker opens
-  useEffect(() => {
-    if (!defaultCardOpen || settingsCards.length > 0) return
-    setSettingsCardsLoading(true)
-    supabase.from('cards').select('id, name, last4').order('sort_order', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false })
-      .then(({ data }) => {
-        setSettingsCards((data ?? []) as SettingsCard[])
-        setSettingsCardsLoading(false)
-      })
-  }, [defaultCardOpen, settingsCards.length, supabase])
 
   // Lazily load Google calendars when the sheet opens
   useEffect(() => {
@@ -165,17 +147,6 @@ export default function SettingsPage() {
 
   function selectWsMon(v: boolean) { setWsMon(v); setWeekStartsMonday(v) }
 
-  async function handleSetDefaultCard(cardId: string) {
-    const card = settingsCards.find(c => c.id === cardId)
-    setDefaultCardId(cardId)
-    setDefaultCardName(card?.name ?? null)
-    setDefaultCardOpen(false)
-    const { data } = await supabase.auth.getUser()
-    if (!data.user) return
-    await supabase.from('cards').update({ is_default: false }).eq('user_id', data.user.id)
-    await supabase.from('cards').update({ is_default: true  }).eq('id', cardId)
-  }
-
   async function savePrefs(p: CalPrefs) {
     setPrefs(p)
     const { data } = await supabase.auth.getUser()
@@ -193,6 +164,9 @@ export default function SettingsPage() {
   async function loadSessions() {
     // "Loading…" only before the first result; a refresh keeps the list up
     if (!sessions.length) setSessionsLoading(true)
+    // The default card is picked on Defaults; pick up a change made there
+    supabase.from('cards').select('name').eq('is_default', true).maybeSingle()
+      .then(({ data }) => setDefaultCardName((data?.name as string | undefined) ?? null))
     const { data, error } = await supabase.rpc('list_my_sessions')
     if (!error && data) setSessions(data as AuthSession[])
     setSessionsLoading(false)
@@ -234,23 +208,6 @@ export default function SettingsPage() {
           <h1 className="text-[28px] font-bold tracking-[-0.02em] text-ink">Settings</h1>
         </div>
 
-        {/* Account */}
-        {email && (
-          <FormGroup>
-            <FormRow label={
-              <span className="flex items-center gap-3 min-w-0">
-                <span className="w-10 h-10 rounded-full gradient-gold flex items-center justify-center flex-shrink-0 text-[15px] font-bold text-[#1a1200]">
-                  {email.charAt(0).toUpperCase()}
-                </span>
-                <span className="flex flex-col min-w-0">
-                  <span className="text-[16px] font-medium text-ink truncate">{email}</span>
-                  <span className="text-[13px] text-ink-muted">Signed in with Google</span>
-                </span>
-              </span>
-            } />
-          </FormGroup>
-        )}
-
         {/* Appearance */}
         <FormGroup header="Appearance" plain>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
@@ -263,7 +220,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={() => selectTheme(t.id)}
                   className="rounded-[14px] p-2 text-left bg-bg-surface transition-shadow"
-                  style={{ boxShadow: active ? '0 0 0 2px #D4AF37' : '0 0 0 0.5px rgb(var(--rgb-ink) / 0.1)' }}
+                  style={{ boxShadow: active ? '0 0 0 2px var(--accent)' : '0 0 0 0.5px rgb(var(--rgb-ink) / 0.1)' }}
                 >
                   {/* Mini preview of the theme */}
                   <div className="h-[58px] rounded-[9px] p-2 flex flex-col gap-1.5 overflow-hidden" style={{ background: base, boxShadow: 'inset 0 0 0 0.5px rgba(0,0,0,0.08)' }}>
@@ -283,8 +240,7 @@ export default function SettingsPage() {
           </div>
         </FormGroup>
 
-        <FormGroup footer="The daily brief opens once per launch. Preview shows it now. Accent colors are used for income, expenses and subscriptions throughout the app.">
-          <FormRow icon={Sunrise} label="Preview daily brief" chevron onClick={showGreeting} />
+        <FormGroup>
           <FormRow icon={Palette} label="Accent colors" chevron onClick={() => setSemColorsOpen(true)}>
             <span className="flex items-center gap-1.5">
               {['var(--sem-income)', 'var(--sem-expense)', 'var(--sem-sub)'].map(c => (
@@ -292,16 +248,14 @@ export default function SettingsPage() {
               ))}
             </span>
           </FormRow>
+          <FormRow icon={Sunrise} label="Preview daily brief" chevron onClick={showGreeting} />
         </FormGroup>
 
         {/* Money */}
         <FormGroup header="Money">
           <FormRow icon={Tag} label="Categories" chevron onClick={() => router.push('/settings/categories')} />
-          <FormRow icon={CreditCard} label="Default card" chevron onClick={() => setDefaultCardOpen(true)}>
-            <span className="truncate">{defaultCardName ?? 'None'}</span>
-          </FormRow>
-          <FormRow icon={Settings2} label="Form defaults" chevron onClick={() => router.push('/settings/defaults')}>
-            <span className="truncate">Bank, category, billing</span>
+          <FormRow icon={Settings2} label="Defaults" chevron onClick={() => router.push('/settings/defaults')}>
+            <span className="truncate">{defaultCardName ?? 'Card, bank, category'}</span>
           </FormRow>
         </FormGroup>
 
@@ -319,7 +273,7 @@ export default function SettingsPage() {
         <ConnectionsGroup email={email} />
 
         {/* Your data */}
-        <FormGroup header="Your data" footer="Saved to this device. The backup holds every expense, income, subscription, account, card, wishlist item, transfer and event; the spreadsheet opens in Numbers, Excel or Sheets.">
+        <FormGroup header="Your data">
           <FormRow icon={DatabaseBackup} label="Back up everything" chevron onClick={() => exportData('json')}>
             {exporting === 'json' ? 'Preparing…' : 'JSON'}
           </FormRow>
@@ -329,7 +283,7 @@ export default function SettingsPage() {
         </FormGroup>
 
         {/* Devices */}
-        <FormGroup header="Devices & sessions" footer="Sign out any device you don’t recognize. Your other devices stay signed in.">
+        <FormGroup header="Devices">
           {sessionsLoading ? (
             <FormRow label={<span className="text-ink-muted">Loading…</span>} />
           ) : sessions.length === 0 ? (
@@ -363,7 +317,7 @@ export default function SettingsPage() {
         </FormGroup>
 
         {/* Sign out */}
-        <FormGroup>
+        <FormGroup footer={email ? `Signed in as ${email}` : undefined}>
           <FormRow onClick={signOut} label={<span className="flex items-center gap-2 text-ruby"><LogOut size={17} strokeWidth={1.9} />Sign out</span>} />
         </FormGroup>
 
@@ -385,27 +339,6 @@ export default function SettingsPage() {
         onSave={savePrefs}
       />
 
-      {/* Default card picker */}
-      <Sheet open={defaultCardOpen} onClose={() => setDefaultCardOpen(false)} title="Default Card" cancelLabel="Done">
-        <FormGroup footer="New expenses start on this card.">
-          {settingsCardsLoading ? (
-            <FormRow label={<span className="text-ink-muted">Loading…</span>} />
-          ) : settingsCards.length === 0 ? (
-            <FormRow label={<span className="text-ink-muted">No cards yet — add one in the In tab</span>} />
-          ) : (
-            settingsCards.map(card => (
-              <FormRow key={card.id} icon={CreditCard} onClick={() => handleSetDefaultCard(card.id)} label={
-                <span className="flex flex-col min-w-0">
-                  <span className="truncate">{card.name}</span>
-                  {card.last4 && <span className="text-[13px] text-ink-muted tabular-nums">•••• {card.last4}</span>}
-                </span>
-              }>
-                {card.id === defaultCardId && <Check size={18} strokeWidth={2.5} className="text-gold" />}
-              </FormRow>
-            ))
-          )}
-        </FormGroup>
-      </Sheet>
     </>
   )
 }

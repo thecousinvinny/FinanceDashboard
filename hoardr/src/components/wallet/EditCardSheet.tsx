@@ -163,7 +163,7 @@ export function EditCardSheet({ card, open, onClose, onSave, onMakeDefault, bank
                       type="button"
                       onClick={() => setStyle(s)}
                       className="h-[52px] rounded-[12px] select-none flex items-end p-1.5 overflow-hidden transition-shadow"
-                      style={{ background: def.gradient, boxShadow: on ? '0 0 0 2px var(--color-bg-surface), 0 0 0 3.5px #D4AF37' : 'inset 0 0 0 0.5px rgb(var(--rgb-ink) / 0.12)' }}
+                      style={{ background: def.gradient, boxShadow: on ? '0 0 0 2px var(--color-bg-surface), 0 0 0 3.5px var(--accent)' : 'inset 0 0 0 0.5px rgb(var(--rgb-ink) / 0.12)' }}
                     >
                       <span className="text-[9px] font-semibold leading-tight" style={{ color: def.textPrimary }}>{def.label}</span>
                     </button>

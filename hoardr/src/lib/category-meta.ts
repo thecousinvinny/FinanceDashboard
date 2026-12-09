@@ -137,12 +137,36 @@ export interface CategoryMeta {
 export const categoryMeta: Record<string, CategoryMeta> = {}
 
 let metaLoaded = false
+
+/** name → row id, so a write doesn't spend a round trip looking it up */
+const categoryIds = new Map<string, string>()
+
+type Db = { from: (t: string) => any }  // eslint-disable-line @typescript-eslint/no-explicit-any
+
+/** The id of the account's category called `name`, creating it if it doesn't
+ *  exist yet. Cached from syncCategories, so adding an expense is one write,
+ *  not lookup → (create) → write. */
+export async function categoryIdFor(supabase: Db, userId: string, name: string): Promise<string | null> {
+  const hit = categoryIds.get(name)
+  if (hit) return hit
+  const { data: existing } = await supabase.from('categories').select('id').eq('user_id', userId).eq('name', name).maybeSingle()
+  let id: string | null = existing?.id ?? null
+  if (!id) {
+    const { data: created } = await supabase.from('categories').insert({ user_id: userId, name }).select('id').single()
+    id = created?.id ?? null
+  }
+  if (id) categoryIds.set(name, id)
+  return id
+}
 export const CATEGORIES_CHANGED = 'categories-changed'
 
 /** The account's categories (all of them — this replaces what was there). */
-export function setCategoryMeta(cats: { name: string; icon: string; color: string; tx_type: string }[]) {
+export function setCategoryMeta(cats: { name: string; icon: string; color: string; tx_type: string; id?: string }[]) {
   for (const k of Object.keys(categoryMeta)) delete categoryMeta[k]
   for (const c of cats) categoryMeta[c.name] = { icon: c.icon, color: c.color, tx_type: c.tx_type }
+  // A deleted or renamed category must not keep a cached id
+  for (const name of [...categoryIds.keys()]) if (!(name in categoryMeta)) categoryIds.delete(name)
+  for (const c of cats) if (c.id) categoryIds.set(c.name, c.id)
   metaLoaded = true
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(CATEGORIES_CHANGED))
 }
@@ -156,8 +180,8 @@ export async function syncCategories() {
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) return
   const { data, error } = await supabase.from('categories')
-    .select('name, icon, color, tx_type').eq('user_id', session.user.id)
-  if (!error && data?.length) setCategoryMeta(data as { name: string; icon: string; color: string; tx_type: string }[])
+    .select('id, name, icon, color, tx_type').eq('user_id', session.user.id)
+  if (!error && data?.length) setCategoryMeta(data as { id: string; name: string; icon: string; color: string; tx_type: string }[])
 }
 
 /**

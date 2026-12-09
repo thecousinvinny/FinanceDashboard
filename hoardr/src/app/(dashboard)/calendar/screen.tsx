@@ -151,8 +151,8 @@ const ListMonth = memo(function ListMonth({ year: y, month: m, events, todayStr,
             {/* Day label — one grid column wide, so it lines up under the grid */}
             <div style={{ width: 'calc((100vw - 12px) / 7)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--color-bg-surface)' }}>
               <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontSize: 9, letterSpacing: '0.09em', textTransform: 'uppercase', lineHeight: 1.2, userSelect: 'none', whiteSpace: 'nowrap' }}>
-                <span style={{ color: isTod ? '#D4AF37' : 'rgb(var(--rgb-ink) / 0.75)', fontWeight: 700 }}>{abbr}</span>
-                <span style={{ color: isTod ? '#c9a84c' : 'rgb(var(--rgb-ink) / 0.25)', fontWeight: 500 }}>{' '}{day}</span>
+                <span style={{ color: isTod ? 'var(--accent)' : 'rgb(var(--rgb-ink) / 0.75)', fontWeight: 700 }}>{abbr}</span>
+                <span style={{ color: isTod ? 'var(--accent)' : 'rgb(var(--rgb-ink) / 0.25)', fontWeight: 500 }}>{' '}{day}</span>
               </span>
             </div>
             {/* Vertical rule */}
@@ -2053,7 +2053,7 @@ const suppressPrepend   = useRef(true)   // true initially — cleared after scr
                             const isToday = ds === todayStr
                             const hasEvs  = !cell.overflow && (monthVisibleMap[ds] ?? []).length > 0
                             const hov     = hoveredSidebarDay === ds
-                            const hlBg    = isToday ? '#C9A84C' : hov ? (cell.overflow ? 'rgb(var(--rgb-ink) / 0.04)' : 'rgb(var(--rgb-ink) / 0.07)') : 'transparent'
+                            const hlBg    = isToday ? 'var(--accent)' : hov ? (cell.overflow ? 'rgb(var(--rgb-ink) / 0.04)' : 'rgb(var(--rgb-ink) / 0.07)') : 'transparent'
                             return (
                               <button
                                 key={i}
@@ -2080,8 +2080,8 @@ const suppressPrepend   = useRef(true)   // true initially — cleared after scr
                                 {/* Fixed 28×28 inner frame — highlight lives here, never affects grid row height */}
                                 <div style={{ position: 'relative', width: '100%', height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
                                   <div style={{ position: 'absolute', width: 24, height: 24, left: '50%', top: '50%', transform: 'translate(-50%,-50%)', borderRadius: '50%', background: hlBg, transition: 'background 0.1s' }} />
-                                  <span style={{ position: 'relative', zIndex: 1, fontSize: 11, fontWeight: isToday ? 700 : 400, color: isToday ? '#1a1200' : 'rgb(var(--rgb-ink) / 0.75)', fontFamily: 'var(--font-montserrat)', opacity: cell.overflow ? 0.35 : 1 }}>{cell.day}</span>
-                                  {hasEvs && !isToday && <span style={{ position: 'absolute', bottom: 2, left: '50%', transform: 'translateX(-50%)', width: 3, height: 3, borderRadius: '50%', background: '#C9A84C', opacity: 0.5, zIndex: 1 }} />}
+                                  <span style={{ position: 'relative', zIndex: 1, fontSize: 11, fontWeight: isToday ? 700 : 400, color: isToday ? 'var(--accent-ink)' : 'rgb(var(--rgb-ink) / 0.75)', fontFamily: 'var(--font-montserrat)', opacity: cell.overflow ? 0.35 : 1 }}>{cell.day}</span>
+                                  {hasEvs && !isToday && <span style={{ position: 'absolute', bottom: 2, left: '50%', transform: 'translateX(-50%)', width: 3, height: 3, borderRadius: '50%', background: 'var(--accent)', opacity: 0.5, zIndex: 1 }} />}
                                 </div>
                               </button>
                             )
@@ -2308,14 +2308,14 @@ const suppressPrepend   = useRef(true)   // true initially — cleared after scr
                                 }}
                                 onMouseLeave={() => setPasteDate(p => p === ds ? null : p)}
                                 className="group"
-                                style={{ minHeight: CELL_MIN_H, borderRight: ci < 6 ? '0.5px solid var(--color-cal-grid-line)' : 'none', padding: '5px 0 4px', cursor: 'pointer', display: 'flex', flexDirection: 'column', background: isToday ? 'rgba(212,175,55,0.045)' : 'var(--color-cal-cell)', position: 'relative', userSelect: createDrag ? 'none' : undefined }}
+                                style={{ minHeight: CELL_MIN_H, borderRight: ci < 6 ? '0.5px solid var(--color-cal-grid-line)' : 'none', padding: '5px 0 4px', cursor: 'pointer', display: 'flex', flexDirection: 'column', background: isToday ? 'rgb(var(--accent-rgb) / 0.045)' : 'var(--color-cal-cell)', position: 'relative', userSelect: createDrag ? 'none' : undefined }}
                               >
                                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none" style={{ background: 'rgb(var(--rgb-ink) / 0.03)' }} />
                                 {dragOverDate === ds && dragState && (
-                                  <div style={{ position: 'absolute', inset: 0, background: 'rgba(212,175,55,0.07)', border: '1.5px solid rgba(212,175,55,0.3)', pointerEvents: 'none', zIndex: 5 }} />
+                                  <div style={{ position: 'absolute', inset: 0, background: 'rgb(var(--accent-rgb) / 0.07)', border: '1.5px solid rgb(var(--accent-rgb) / 0.3)', pointerEvents: 'none', zIndex: 5 }} />
                                 )}
                                 {createDrag && ds >= createDrag.start && ds <= createDrag.end && (
-                                  <div style={{ position: 'absolute', inset: 0, background: 'rgba(212,175,55,0.10)', border: '1px solid rgba(212,175,55,0.35)', pointerEvents: 'none', zIndex: 5 }} />
+                                  <div style={{ position: 'absolute', inset: 0, background: 'rgb(var(--accent-rgb) / 0.10)', border: '1px solid rgb(var(--accent-rgb) / 0.35)', pointerEvents: 'none', zIndex: 5 }} />
                                 )}
                                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                                   {/* Date number row */}
@@ -2329,9 +2329,9 @@ const suppressPrepend   = useRef(true)   // true initially — cleared after scr
                                       <span style={{
                                         fontSize: 12,
                                         fontWeight: isToday ? 600 : 400,
-                                        color: isToday ? '#1a1200' : isPast ? 'rgb(var(--rgb-ink) / 0.3)' : 'var(--color-ink)',
+                                        color: isToday ? 'var(--accent-ink)' : isPast ? 'rgb(var(--rgb-ink) / 0.3)' : 'var(--color-ink)',
                                         fontFamily: 'var(--font-montserrat)', lineHeight: 1,
-                                        ...(isToday ? { background: '#D4AF37', borderRadius: 999, minWidth: 22, height: 22, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0 6px' } : {}),
+                                        ...(isToday ? { background: 'var(--accent)', borderRadius: 999, minWidth: 22, height: 22, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0 6px' } : {}),
                                       }}>
                                         {cd}
                                       </span>
@@ -2436,8 +2436,8 @@ const suppressPrepend   = useRef(true)   // true initially — cleared after scr
                                       </button>
                                     )}
                                     {copiedEvent && pasteDate === ds && (
-                                      <div style={{ padding: '0 5px', marginBottom: 2, height: 18, display: 'flex', alignItems: 'center', borderRadius: 4, border: '1.5px dashed rgba(212,175,55,0.45)', flexShrink: 0 }}>
-                                        <span style={{ fontSize: 10, color: 'rgba(212,175,55,0.65)', fontFamily: 'var(--font-montserrat)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{copiedEvent.title}</span>
+                                      <div style={{ padding: '0 5px', marginBottom: 2, height: 18, display: 'flex', alignItems: 'center', borderRadius: 4, border: '1.5px dashed rgb(var(--accent-rgb) / 0.45)', flexShrink: 0 }}>
+                                        <span style={{ fontSize: 10, color: 'rgb(var(--accent-rgb) / 0.65)', fontFamily: 'var(--font-montserrat)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{copiedEvent.title}</span>
                                       </div>
                                     )}
                                   </div>
@@ -2491,7 +2491,7 @@ const suppressPrepend   = useRef(true)   // true initially — cleared after scr
                                     {dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
                                   </span>
                                   {isTod && (
-                                    <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', color: '#1a1200', background: '#D4AF37', borderRadius: 999, padding: '3px 9px', fontFamily: 'var(--font-montserrat)' }}>TODAY</span>
+                                    <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', color: 'var(--accent-ink)', background: 'var(--accent)', borderRadius: 999, padding: '3px 9px', fontFamily: 'var(--font-montserrat)' }}>TODAY</span>
                                   )}
                                 </div>
                                 {events.length === 0 && (
@@ -2564,20 +2564,20 @@ const suppressPrepend   = useRef(true)   // true initially — cleared after scr
                 <div style={{ display: 'flex', alignItems: 'center', paddingLeft: 16, paddingRight: 56, paddingTop: 12, paddingBottom: 6, flexShrink: 0 }}>
                   <button
                     onClick={() => jumpToMonth(today.getFullYear(), today.getMonth())}
-                    style={{ fontSize: 11, fontWeight: 600, color: '#D4AF37', background: 'none', border: 'none', cursor: 'pointer', padding: '0 4px 0 0', fontFamily: 'var(--font-montserrat)', letterSpacing: '0.02em', flexShrink: 0 }}
+                    style={{ fontSize: 11, fontWeight: 600, color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', padding: '0 4px 0 0', fontFamily: 'var(--font-montserrat)', letterSpacing: '0.02em', flexShrink: 0 }}
                   >Today</button>
                   <button
                     style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, background: 'none', border: 'none', textAlign: 'center', fontSize: 16, fontWeight: 700, color: 'var(--color-ink)', fontFamily: 'var(--font-montserrat)', userSelect: 'none', cursor: 'pointer', letterSpacing: '-0.01em', touchAction: 'manipulation' }}
                     onClick={() => setMonthPickerOpen(true)}
                   >
                     <span ref={gridLabelRef}>{gridMonthLbl}</span>
-                    <span style={{ fontSize: 10, color: '#C9A84C', opacity: 0.8 }}>▾</span>
+                    <span style={{ fontSize: 10, color: 'var(--accent)', opacity: 0.8 }}>▾</span>
                   </button>
                 </div>
                 {/* DOW labels */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', paddingLeft: 8, paddingRight: 8, paddingTop: 10, paddingBottom: 4, flexShrink: 0 }}>
                   {(wsMon ? ['M','T','W','T','F','S','S'] : ['S','M','T','W','T','F','S']).map((d, i) => (
-                    <div key={i} style={{ textAlign: 'center', fontSize: 9, fontWeight: 700, color: 'rgba(212,175,55,0.55)', letterSpacing: '0.05em', fontFamily: 'var(--font-montserrat)' }}>{d}</div>
+                    <div key={i} style={{ textAlign: 'center', fontSize: 9, fontWeight: 700, color: 'rgb(var(--accent-rgb) / 0.55)', letterSpacing: '0.05em', fontFamily: 'var(--font-montserrat)' }}>{d}</div>
                   ))}
                 </div>
                 {/* Months scroll vertically with momentum, like iOS Calendar */}
@@ -2608,7 +2608,7 @@ const suppressPrepend   = useRef(true)   // true initially — cleared after scr
               {/* Grid folded away: the month you're in takes the grabber's place.
                   Same bar, same height — nothing below moves. Tap opens the grid. */}
               <span aria-hidden={gridH !== 0} style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-                fontSize: 9, letterSpacing: '0.22em', textTransform: 'uppercase', fontWeight: 800, color: 'rgba(212,175,55,0.75)',
+                fontSize: 9, letterSpacing: '0.22em', textTransform: 'uppercase', fontWeight: 800, color: 'rgb(var(--accent-rgb) / 0.75)',
                 opacity: gridH === 0 ? 1 : 0, transition: 'opacity 0.2s ease', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
                 {sideLbl}
                 <span style={{ fontSize: 8, opacity: 0.7 }}>▾</span>
@@ -2649,7 +2649,7 @@ const suppressPrepend   = useRef(true)   // true initially — cleared after scr
 
           {/* Centered date header */}
           <div style={{ flexShrink: 0, paddingTop: SAFE_TOP, paddingBottom: 28, textAlign: 'center', background: 'var(--color-bg-base)' }}>
-            <p style={{ fontSize: 10, letterSpacing: '0.26em', fontWeight: 700, textTransform: 'uppercase', color: 'rgba(212,175,55,0.65)', margin: '0 0 2px', fontFamily: 'var(--font-montserrat)' }}>
+            <p style={{ fontSize: 10, letterSpacing: '0.26em', fontWeight: 700, textTransform: 'uppercase', color: 'rgb(var(--accent-rgb) / 0.65)', margin: '0 0 2px', fontFamily: 'var(--font-montserrat)' }}>
               {dayName}
             </p>
             <p style={{ fontSize: 96, fontWeight: 800, color: 'rgb(var(--rgb-ink) / 0.95)', letterSpacing: '-0.02em', lineHeight: 0.95, margin: '0 0 8px', fontFamily: 'var(--font-big-shoulders)' }}>

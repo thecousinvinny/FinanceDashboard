@@ -97,7 +97,7 @@ function Chip({ children, active, onClick, picker }: {
       className="relative inline-flex items-center h-[34px] px-3 rounded-[8px] text-[15px] tabular-nums cursor-pointer select-none overflow-hidden"
       style={{
         background: active ? 'rgb(212 175 55 / 0.16)' : 'rgb(var(--rgb-ink) / 0.08)',
-        color: active ? '#D4AF37' : 'rgb(var(--rgb-ink))',
+        color: active ? 'var(--accent)' : 'rgb(var(--rgb-ink))',
       }}
     >
       {children}

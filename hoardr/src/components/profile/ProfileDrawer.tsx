@@ -87,7 +87,7 @@ export function ProfileDrawer() {
         height:    36,
         zIndex:    45,
         viewTransitionName: 'profile-avatar',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.4), 0 0 0 1.5px rgba(212,175,55,0.4)',
+        boxShadow: '0 2px 8px rgba(0,0,0,0.4), 0 0 0 1.5px rgb(var(--accent-rgb) / 0.4)',
       }}
     >
       {avatarSrc

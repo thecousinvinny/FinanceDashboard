@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import { PaceChart, type HeroSeries } from './PaceChart'
 import { SlotNumber } from '@/components/ui/SlotNumber'
 import { $f, $fc, $fk } from '@/lib/utils'
-import { useScreenVisit } from '@/lib/tab-nav'
+import { useScreenVisit, afterSlideTimeout } from '@/lib/tab-nav'
 import { useHeroHandoff } from '@/lib/hero-handoff'
 import { changedHereRecently } from '@/lib/data-version'
 
@@ -26,6 +26,9 @@ function fmtCents(n: number) { return String(Math.round((Math.abs(n) % 1) * 100)
 const MINUS = '−'
 const CUE_MS = 1700
 
+const SHEEN_GAP_MS = 10 * 60_000
+let lastSheenAt = 0
+
 export function HomeHero({ spent, month, year, greeting, live }: Props) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null)
   const [view,     setView]     = useState<'month' | 'year'>('month')
@@ -44,6 +47,15 @@ export function HomeHero({ spent, month, year, greeting, live }: Props) {
   if (flying && stillOn.current !== visit) stillOn.current = visit
   const still     = !greeting && stillOn.current === visit
   const rollAt    = (ms: number) => greeting ? greeting.rollAt(ms) : still ? -1e6 : undefined
+
+  // A light sweeps across the card once the numbers land — the first visit,
+  // then at most every 10 minutes, so it stays a moment and not a tic.
+  const [sheen, setSheen] = useState(0)
+  useEffect(() => {
+    if (greeting || !live) return
+    if (Date.now() - lastSheenAt < SHEEN_GAP_MS) return
+    return afterSlideTimeout(() => { lastSheenAt = Date.now(); setSheen(v => v + 1) }, still ? 250 : 1350)
+  }, [visit, live, greeting, still])
 
   const isYear  = view === 'year'
   const s       = isYear ? year : month
@@ -134,7 +146,7 @@ export function HomeHero({ spent, month, year, greeting, live }: Props) {
   const legendText = 'flex items-center gap-1 text-[10px] font-medium'
   const legendFont = { fontFamily: 'var(--font-big-shoulders)' }
   const dash = <span className="inline-block flex-shrink-0" style={{ width: 10, borderTop: '1.5px dashed rgb(var(--rgb-ink) / 0.4)' }} />
-  const sq   = <span className="w-2 h-2 rounded-[2px] inline-block flex-shrink-0" style={{ background: 'var(--sem-expense, #D4AF37)' }} />
+  const sq   = <span className="w-2 h-2 rounded-[2px] inline-block flex-shrink-0" style={{ background: 'var(--sem-expense, var(--accent))' }} />
 
   let legend: React.ReactNode
   if (hoverIdx !== null) {
@@ -197,6 +209,11 @@ export function HomeHero({ spent, month, year, greeting, live }: Props) {
         height: 240, zIndex: 1,
         background: 'linear-gradient(90deg, rgb(var(--rgb-bg-surface) / 0.85) 0%, rgb(var(--rgb-bg-surface) / 0.5) 45%, rgb(var(--rgb-bg-surface) / 0) 70%)',
       }} />
+
+      {/* Ambient glow behind the number: a slow breathing drift (compositor
+          only; paused during tab slides and while the screen is hidden) */}
+      <div aria-hidden className="hero-aura" />
+      {sheen > 0 && <div key={sheen} aria-hidden className="hero-sheen" />}
 
       {/* Text overlay — hero number + legend */}
       <div className="absolute left-0 right-0 pointer-events-none" style={{ top: 0, padding: '14px 16px', zIndex: 2 }}>

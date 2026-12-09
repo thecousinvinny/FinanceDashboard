@@ -45,32 +45,47 @@
   --sem-sub-from:      rgba(255,255,255,0.6);
   --sem-sub-to:        rgba(255,255,255,0.6);
   --sem-sub-angle:     135deg;
+
+  /* Brand accent for chrome (FAB, primary buttons, today, selection). Themes
+     override it — inline styles use var(--accent*), never a gold literal. */
+  --accent:      #D4AF37;
+  --accent-rgb:  212 175 55;
+  --accent-grad: linear-gradient(160deg, #E9CD7A 0%, #D4AF37 45%, #B08A2A 100%);
+  --accent-ink:  #1a1200;
 }
 
 html.charcoal-slate {
-  --rgb-bg-base:     25 27 31;
-  --rgb-bg-surface:  33 36 42;
-  --rgb-bg-elevated: 42 45 53;
-  --rgb-bg-overlay:  50 54 64;
-  --rgb-ink:         232 236 240;
-  --rgb-ink-muted:   107 114 128;
-  --rgb-ink-faint:   75 82 96;
+  /* Graphite: Apple's elevated dark greys (systemGray6/5/4), neutral — the old
+     slate had a blue cast and grey-on-grey text (#6B7280 on #21242A). */
+  --rgb-bg-base:     22 22 24;      /* #161618 */
+  --rgb-bg-surface:  36 36 39;      /* #242427 */
+  --rgb-bg-elevated: 44 44 47;      /* #2C2C2F */
+  --rgb-bg-overlay:  54 54 58;      /* #36363A */
+  --rgb-ink:         245 245 247;   /* #F5F5F7 */
+  --rgb-ink-muted:   158 158 165;   /* #9E9EA5 */
+  --rgb-ink-faint:   104 104 110;   /* #68686E */
 
-  --nav-bg:          rgba(25,27,31,0.92);
-  --card-border:     rgba(46,50,64,0.8);
-  --card-divider:    rgba(46,50,64,0.4);
+  --nav-bg:          rgba(22,22,24,0.9);
+  --card-border:     rgba(255,255,255,0.07);
+  --card-divider:    rgba(255,255,255,0.045);
 
-  --color-bg-base:     rgb(25, 27, 31);
-  --color-bg-surface:  rgb(33, 36, 42);
-  --color-bg-elevated: rgb(42, 45, 53);
-  --color-ink:         rgb(232, 236, 240);
-  --color-grid-border: rgb(46, 50, 64);
+  --color-bg-base:     rgb(22, 22, 24);
+  --color-bg-surface:  rgb(36, 36, 39);
+  --color-bg-elevated: rgb(44, 44, 47);
+  --color-ink:         rgb(245, 245, 247);
+  --color-grid-border: rgb(58, 58, 62);
 
-  --color-cal-bg:         #1a1d22;
-  --color-cal-cell:       #1e2129;
-  --color-cal-cell-hover: #242932;
-  --color-cal-sidebar:    #1c1f26;
-  --color-cal-grid-line:  #2e3240;
+  --sem-income:        #5BE49B;
+  --sem-income-rgb:    91,228,155;
+  --sem-income-from:   #5BE49B;
+  --sem-income-to:     #5BE49B;
+  --sem-expense:       #E2BE5A;
+  --sem-expense-rgb:   226,190,90;
+  --sem-expense-from:  #E2BE5A;
+  --sem-expense-to:    #E2BE5A;
+  --sem-sub:           rgba(245,245,247,0.62);
+  --sem-sub-from:      rgba(245,245,247,0.62);
+  --sem-sub-to:        rgba(245,245,247,0.62);
 }
 
 html.slate-mist {
@@ -118,31 +133,6 @@ html.slate-mist {
   --color-cal-grid-line:  #c0c6ce;
 }
 
-html.light {
-  --rgb-bg-base:     244 244 240;
-  --rgb-bg-surface:  255 255 255;
-  --rgb-bg-elevated: 248 248 245;
-  --rgb-bg-overlay:  237 237 234;
-  --rgb-ink:         28 28 30;
-  --rgb-ink-muted:   110 110 115;
-  --rgb-ink-faint:   174 174 178;
-
-  --nav-bg:          rgba(255,255,255,0.92);
-  --card-border:     rgba(0,0,0,0.08);
-  --card-divider:    rgba(0,0,0,0.05);
-
-  --color-bg-base:     rgb(244, 244, 240);
-  --color-bg-surface:  rgb(255, 255, 255);
-  --color-bg-elevated: rgb(248, 248, 245);
-  --color-ink:         rgb(28, 28, 30);
-  --color-grid-border: rgb(200, 200, 198);
-
-  --color-cal-bg:         #f4f4f0;
-  --color-cal-cell:       #fafaf7;
-  --color-cal-cell-hover: #f5f5f2;
-  --color-cal-sidebar:    #ebebea;
-  --color-cal-grid-line:  #c8c8c6;
-}
 
 /* ── Reset ───────────────────────────────────────────────────────────────── */
 *, *::before, *::after {
@@ -394,18 +384,11 @@ html, body {
 }
 .pac-logo::after { display: none !important; }
 
-/* ── Charcoal Slate border overrides ─────────────────────────────────────── */
-html.charcoal-slate .border-ink\/\[0\.06\]  { border-color: rgba(46,50,64,0.8) !important; }
-html.charcoal-slate .border-ink\/\[0\.04\]  { border-color: rgba(46,50,64,0.4) !important; }
-html.charcoal-slate .ring-ink\/\[0\.06\]    { --tw-ring-color: rgba(46,50,64,0.8) !important; }
-html.charcoal-slate .divide-ink\/\[0\.04\] > * + * { border-color: rgba(46,50,64,0.4) !important; }
-
-/* ── Charcoal Slate — Google Places Autocomplete ─────────────────────────── */
-html.charcoal-slate .pac-container { background-color: #2A2D35 !important; border-color: rgba(46,50,64,0.8) !important; }
-html.charcoal-slate .pac-item      { background-color: #2A2D35 !important; border-color: rgba(46,50,64,0.4) !important; color: #E8ECF0 !important; }
+/* ── Graphite — Google Places Autocomplete ── */
+html.charcoal-slate .pac-container,
+html.charcoal-slate .pac-item { background-color: #2C2C2F !important; }
 html.charcoal-slate .pac-item:hover,
-html.charcoal-slate .pac-item-selected { background-color: #323640 !important; }
-html.charcoal-slate .pac-item-query { color: #E8ECF0 !important; }
+html.charcoal-slate .pac-item-selected { background-color: #36363A !important; }
 
 /* ── Slate Mist border overrides ─────────────────────────────────────────── */
 html.slate-mist .border-ink\/\[0\.06\]  { border-color: rgba(20,23,28,0.08) !important; }
@@ -432,104 +415,74 @@ html.slate-mist .pac-item-selected { background-color: #E4E8EE !important; }
 html.slate-mist .pac-item-query { color: #1A1D22 !important; }
 html.slate-mist .pac-icon       { filter: brightness(0) opacity(0.4) !important; }
 
-/* ── Light-mode border overrides ─────────────────────────────────────────── */
-html.light .border-ink\/\[0\.06\]  { border-color: var(--card-border) !important; }
-html.light .border-ink\/\[0\.04\]  { border-color: var(--card-divider) !important; }
-html.light .ring-ink\/\[0\.06\]    { --tw-ring-color: var(--card-border) !important; }
-html.light .divide-ink\/\[0\.04\] > * + * { border-color: var(--card-divider) !important; }
 
 /* ── Notion calendar event pill text — force white on future events ──────── */
 .cal-pill-title          { color: #ffffff !important; }
 .cal-pill-title-past     { color: inherit; }
 
-/* ── Light-mode nav ──────────────────────────────────────────────────────── */
-html.light nav[class*="fixed bottom-0"] {
-  border-top: 1px solid rgba(0,0,0,0.06);
-}
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Midnight Teal theme
+   Midnight — deep navy, ice-blue spend, mint income. The old Midnight Teal used
+   one teal for both income and spend (nothing told them apart) and muted text
+   at ~2:1 contrast.
    ══════════════════════════════════════════════════════════════════════════ */
-
 html.midnight-teal {
-  /* ── Background tokens ────────────────────────────────────────────────── */
-  --rgb-bg-base:     20 20 20;      /* #141414 — near-neutral charcoal */
-  --rgb-bg-surface:  28 31 34;      /* #1C1F22 — dark gray, zero blue cast */
-  --rgb-bg-elevated: 36 39 41;      /* #242729 — medium charcoal */
-  --rgb-bg-overlay:  44 48 53;      /* #2C3035 — slightly lighter charcoal */
+  --rgb-bg-base:     9 12 20;       /* #090C14 */
+  --rgb-bg-surface:  18 23 34;      /* #121722 */
+  --rgb-bg-elevated: 24 30 44;      /* #181E2C */
+  --rgb-bg-overlay:  32 40 57;      /* #202839 */
+  --rgb-ink:         236 241 249;   /* #ECF1F9 */
+  --rgb-ink-muted:   142 153 176;   /* #8E99B0 */
+  --rgb-ink-faint:   92 103 128;    /* #5C6780 */
 
-  /* ── Text tokens ──────────────────────────────────────────────────────── */
-  --rgb-ink:         226 234 240;   /* #E2EAF0 */
-  --rgb-ink-muted:   85  96  112;   /* #556070 */
-  --rgb-ink-faint:   74  90  104;   /* #4A5A68 */
+  --nav-bg:          rgba(9,12,20,0.9);
+  --card-border:     rgba(160,185,255,0.08);
+  --card-divider:    rgba(160,185,255,0.05);
 
-  /* ── Structural ───────────────────────────────────────────────────────── */
-  --nav-bg:          rgba(20,20,20,0.92);
-  --card-border:     rgba(42,45,48,0.9);   /* #2A2D30 */
-  --card-divider:    rgba(52,55,57,0.5);   /* #343739 */
+  --color-bg-base:     rgb(9, 12, 20);
+  --color-bg-surface:  rgb(18, 23, 34);
+  --color-bg-elevated: rgb(24, 30, 44);
+  --color-ink:         rgb(236, 241, 249);
+  --color-grid-border: rgb(38, 46, 64);
 
-  /* ── Solid helpers (inline style props) ──────────────────────────────── */
-  --color-bg-base:     rgb(20, 20, 20);
-  --color-bg-surface:  rgb(28, 31, 34);
-  --color-bg-elevated: rgb(36, 39, 41);
-  --color-ink:         rgb(226, 234, 240);
-  --color-grid-border: rgb(42, 45, 48);    /* #2A2D30 */
-
-  --color-cal-bg:         #191919;
-  --color-cal-cell:       #1c1f22;
-  --color-cal-cell-hover: #242729;
-  --color-cal-sidebar:    #1a1d20;
-  --color-cal-grid-line:  #2a2d30;
-
-  /* ── Teal accent (for use in inline styles / new components) ─────────── */
-  --color-teal:        #2DD4BF;
-  --color-teal-accent: #22D3EE;
-
-  /* ── Semantic color defaults (teal replaces gold/emerald) ────────────── */
-  --sem-income:        #2DD4BF;
-  --sem-income-rgb:    45,212,191;
-  --sem-income-from:   #2DD4BF;
-  --sem-income-to:     #22D3EE;
-  --sem-expense:       #2DD4BF;
-  --sem-expense-rgb:   45,212,191;
-  --sem-expense-from:  #2DD4BF;
-  --sem-expense-to:    #22D3EE;
+  --accent:      #8CC8FF;
+  --accent-rgb:  140 200 255;
+  --accent-grad: linear-gradient(160deg, #C4E3FF 0%, #8CC8FF 45%, #5FA6EE 100%);
+  --accent-ink:  #08111F;
+  --sem-income:        #4BE3AC;
+  --sem-income-rgb:    75,227,172;
+  --sem-income-from:   #4BE3AC;
+  --sem-income-to:     #4BE3AC;
+  --sem-expense:       #8CC8FF;
+  --sem-expense-rgb:   140,200,255;
+  --sem-expense-from:  #8CC8FF;
+  --sem-expense-to:    #8CC8FF;
+  --sem-sub:           rgba(200,214,240,0.62);
+  --sem-sub-from:      rgba(200,214,240,0.62);
+  --sem-sub-to:        rgba(200,214,240,0.62);
+  --seg-thumb:         rgb(44, 54, 76);
 }
 
-/* ── Midnight Teal — accent gradient replaces gold everywhere ────────────── */
-html.midnight-teal .gradient-gold    { background: linear-gradient(135deg, #2DD4BF 0%, #22D3EE 100%) !important; }
-html.midnight-teal .gradient-emerald { background: linear-gradient(135deg, #2DD4BF 0%, #22D3EE 100%) !important; }
+/* Gold chrome (FAB, primary buttons, rings) follows the ice-blue accent */
+html.midnight-teal .gradient-gold    { background: var(--accent-grad) !important; }
+html.midnight-teal .border-gold                   { border-color: #8CC8FF !important; }
+html.midnight-teal .border-gold\/50               { border-color: rgba(140,200,255,0.5) !important; }
+html.midnight-teal .border-gold\/40               { border-color: rgba(140,200,255,0.4) !important; }
+html.midnight-teal .focus\:border-gold\/40:focus  { border-color: rgba(140,200,255,0.4) !important; }
+html.midnight-teal .focus-within\:border-gold\/40:focus-within { border-color: rgba(140,200,255,0.4) !important; }
+html.midnight-teal .ring-gold\/60                 { --tw-ring-color: rgba(140,200,255,0.6) !important; }
+html.midnight-teal .ring-gold\/40                 { --tw-ring-color: rgba(140,200,255,0.4) !important; }
+html.midnight-teal .bg-gold                       { background-color: #8CC8FF !important; }
+html.midnight-teal .bg-gold\/20                   { background-color: rgba(140,200,255,0.2)  !important; }
+html.midnight-teal .bg-gold\/15                   { background-color: rgba(140,200,255,0.15) !important; }
+html.midnight-teal .bg-gold\/10                   { background-color: rgba(140,200,255,0.1)  !important; }
 
-/* ── Midnight Teal — gold border / ring / background variants ────────────── */
-html.midnight-teal .border-gold                   { border-color: #2DD4BF !important; }
-html.midnight-teal .border-gold\/50               { border-color: rgba(45,212,191,0.5) !important; }
-html.midnight-teal .border-gold\/40               { border-color: rgba(45,212,191,0.4) !important; }
-html.midnight-teal .focus\:border-gold\/40:focus  { border-color: rgba(45,212,191,0.4) !important; }
-html.midnight-teal .focus-within\:border-gold\/40:focus-within { border-color: rgba(45,212,191,0.4) !important; }
-html.midnight-teal .ring-gold\/60                 { --tw-ring-color: rgba(45,212,191,0.6) !important; }
-html.midnight-teal .ring-gold\/40                 { --tw-ring-color: rgba(45,212,191,0.4) !important; }
-html.midnight-teal .bg-gold\/20                   { background-color: rgba(45,212,191,0.2)  !important; }
-html.midnight-teal .bg-gold\/15                   { background-color: rgba(45,212,191,0.15) !important; }
-
-/* ── Midnight Teal — white-opacity border / ring / divide overrides ──────── */
-html.midnight-teal .border-ink\/\[0\.06\]  { border-color: rgba(42,45,48,0.9) !important; }
-html.midnight-teal .border-ink\/\[0\.04\]  { border-color: rgba(52,55,57,0.5) !important; }
-html.midnight-teal .border-ink\/\[0\.08\]  { border-color: rgba(52,55,57,0.6) !important; }
-html.midnight-teal .ring-ink\/\[0\.06\]    { --tw-ring-color: rgba(42,45,48,0.9) !important; }
-html.midnight-teal .divide-ink\/\[0\.04\] > * + * { border-color: rgba(52,55,57,0.5) !important; }
-
-/* ── Midnight Teal — nav bar ─────────────────────────────────────────────── */
-html.midnight-teal nav[class*="fixed bottom-0"] {
-  border-top: 0.5px solid rgb(42,45,48);
-}
-
-/* ── Midnight Teal — Google Places Autocomplete ──────────────────────────── */
-html.midnight-teal .pac-container { background-color: #161E27 !important; border-color: rgba(28,42,54,0.9) !important; }
-html.midnight-teal .pac-item      { background-color: #161E27 !important; border-color: rgba(36,48,64,0.5) !important; color: #E2EAF0 !important; }
+html.midnight-teal .pac-container,
+html.midnight-teal .pac-item      { background-color: #181E2C !important; color: #ECF1F9 !important; }
 html.midnight-teal .pac-item:hover,
-html.midnight-teal .pac-item-selected { background-color: #1C2A36 !important; }
-html.midnight-teal .pac-item-query    { color: #E2EAF0 !important; }
-html.midnight-teal .pac-matched       { color: #2DD4BF !important; font-weight: 600 !important; }
+html.midnight-teal .pac-item-selected { background-color: #202839 !important; }
+html.midnight-teal .pac-item-query    { color: #ECF1F9 !important; }
+html.midnight-teal .pac-matched       { color: #8CC8FF !important; }
 
 /* Shared <Select> menu (large screens) */
 @keyframes selectIn {
@@ -629,7 +582,9 @@ html[data-tab-dir='back']::view-transition-new(root) { animation-name: tab-in-ba
 html[data-tab-dir] .greet-pulse,
 html[data-tab-dir] .load-bars > span,
 html[data-tab-dir] .animate-pulse,
-html[data-tab-dir] .animate-spin { animation-play-state: paused; }
+html[data-tab-dir] .animate-spin,
+html[data-tab-dir] .hero-aura,
+.screen-hidden .hero-aura { animation-play-state: paused; }
 
 /* Light theme: many inputs set colorScheme:'dark' inline for the dark themes,
    which made native date pickers and select lists open dark in Slate Mist.
@@ -671,7 +626,7 @@ html.slate-mist { --seg-thumb: #ffffff; }
 .cal-tb-primary {
   height: 32px; padding: 0 14px 0 11px; border-radius: 8px; border: none; cursor: pointer;
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
-  background: #D4AF37; color: #1a1200; font: 600 13px var(--font-montserrat);
+  background: var(--accent); color: var(--accent-ink); font: 600 13px var(--font-montserrat);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
   transition: filter 0.12s ease, transform 0.12s ease;
 }
@@ -897,3 +852,28 @@ html.greet-boot .boot-splash-el { z-index: 81 !important; }
   animation: row-arrive 1400ms ease-out both;
 }
 @keyframes row-arrive { 0%, 25% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ── Home hero ambience (HomeHero.tsx) ──
+   .hero-aura: a soft glow of the spend color behind the hero number, drifting
+   and breathing over 18s — one small layer, transform + opacity only.
+   .hero-sheen: a single diagonal light pass once the numbers land. */
+.hero-aura {
+  position: absolute; z-index: 1; pointer-events: none;
+  width: 360px; height: 300px; left: -130px; top: -150px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--sem-expense-rgb), 0.16), rgba(var(--sem-expense-rgb), 0.05) 55%, rgba(var(--sem-expense-rgb), 0));
+  animation: hero-aura 18s ease-in-out infinite alternate;
+}
+html.slate-mist .hero-aura { background: radial-gradient(closest-side, rgba(var(--sem-expense-rgb), 0.12), rgba(var(--sem-expense-rgb), 0)); }
+@keyframes hero-aura {
+  0%   { transform: translate3d(0, 0, 0) scale(1);        opacity: 0.75; }
+  50%  { transform: translate3d(56px, 22px, 0) scale(1.14); opacity: 1; }
+  100% { transform: translate3d(18px, 44px, 0) scale(0.94); opacity: 0.8; }
+}
+.hero-sheen {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.075) 48%, rgb(255 255 255 / 0.02) 56%, transparent 70%);
+  transform: translateX(-100%);
+  animation: hero-sheen 1.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+html.slate-mist .hero-sheen { background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.7) 48%, transparent 70%); }
+@keyframes hero-sheen { to { transform: translateX(100%); } }

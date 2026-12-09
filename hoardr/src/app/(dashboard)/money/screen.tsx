@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { categoryIdFor } from '@/lib/category-meta'
 import { createClient } from '@/lib/supabase/client'
 import { PillGroup } from '@/components/ui/Pill'
 import { AddTransactionSheet, type CardOption, type BankOption } from '@/components/money/AddTransactionSheet'
@@ -55,11 +56,11 @@ function CategoryPillBar({ cat, index, isSub = false, onClick, isExpanded = fals
   }, [visit])
 
   const fillGradient = variant === 'emerald'
-    ? 'linear-gradient(90deg, rgba(34,197,94,0.40), rgba(34,197,94,0.12))'
-    : 'linear-gradient(90deg, rgba(201,168,76,0.40), rgba(201,168,76,0.12))'
+    ? 'linear-gradient(90deg, rgba(var(--sem-income-rgb),0.40), rgba(var(--sem-income-rgb),0.12))'
+    : 'linear-gradient(90deg, rgba(var(--sem-expense-rgb),0.40), rgba(var(--sem-expense-rgb),0.12))'
   const amountColor = cat.pct > 70
-    ? (variant === 'emerald' ? '#22c55e' : '#C9A84C')
-    : '#556070'
+    ? (variant === 'emerald' ? 'var(--sem-income)' : 'var(--sem-expense)')
+    : 'rgb(var(--rgb-ink-muted))'
 
   const inner = (
     <div style={{ position: 'relative', height: 32, borderRadius: 8, background: 'rgb(var(--rgb-ink) / 0.08)' }}>
@@ -503,12 +504,7 @@ export default function OutPage() {
     if (!user) { await loadData(); return }
 
     if (tx.type === 'Expense') {
-      const { data: existing } = await supabase.from('categories').select('id').eq('user_id', user.id).eq('name', tx.category).maybeSingle()
-      let categoryId: string | null = existing?.id ?? null
-      if (!categoryId) {
-        const { data: created } = await supabase.from('categories').insert({ user_id: user.id, name: tx.category }).select('id').single()
-        categoryId = created?.id ?? null
-      }
+      const categoryId = await categoryIdFor(supabase, user.id, tx.category)
       const { error } = await supabase.from('expenses').insert({ user_id: user.id, name: tx.name, cost: tx.amount, original_cost: tx.original_cost ?? null, date: tx.date, description: tx.description ?? null, category_id: categoryId, status: 'Procured', card_id: tx.card_id ?? null })
       reportDbError(error, 'add expense')
     } else {
@@ -528,12 +524,7 @@ export default function OutPage() {
     setSearchRows(prev => prev ? prev.map(patch) : prev)
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) { await loadData(); return }
-    const { data: existing } = await supabase.from('categories').select('id').eq('user_id', user.id).eq('name', updates.category).maybeSingle()
-    let categoryId: string | null = existing?.id ?? null
-    if (!categoryId) {
-      const { data: created } = await supabase.from('categories').insert({ user_id: user.id, name: updates.category }).select('id').single()
-      categoryId = created?.id ?? null
-    }
+    const categoryId = await categoryIdFor(supabase, user.id, updates.category)
     const { error } = await supabase.from('expenses').update({ name: updates.name, cost: updates.amount, date: updates.date, description: updates.description, category_id: categoryId, card_id: updates.card_id }).eq('id', id)
     if (reportDbError(error, 'save expense')) await loadData()
   }
@@ -550,12 +541,7 @@ export default function OutPage() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) { await loadData(); return }
     const categoryName = sub.category ?? 'Subscriptions'
-    const { data: existingCat } = await supabase.from('categories').select('id').eq('user_id', user.id).eq('name', categoryName).maybeSingle()
-    let categoryId: string | null = existingCat?.id ?? null
-    if (!categoryId) {
-      const { data: created } = await supabase.from('categories').insert({ user_id: user.id, name: categoryName }).select('id').single()
-      categoryId = created?.id ?? null
-    }
+    const categoryId = await categoryIdFor(supabase, user.id, categoryName)
     await Promise.all([
       supabase.from('expenses').insert({ user_id: user.id, name: sub.name, cost: sub.cost, date: today, category_id: categoryId, card_id: sub.card_id }),
       supabase.from('subscriptions').update({ next_renewal: newRenewal }).eq('id', id),
@@ -666,12 +652,7 @@ export default function OutPage() {
     const user = await requireUser(supabase, 'record purchase')
     if (!user) { await loadData(); return }
     const categoryName = item.category ?? 'Shopping'
-    const { data: existing } = await supabase.from('categories').select('id').eq('user_id', user.id).eq('name', categoryName).maybeSingle()
-    let categoryId: string | null = existing?.id ?? null
-    if (!categoryId) {
-      const { data: created } = await supabase.from('categories').insert({ user_id: user.id, name: categoryName }).select('id').single()
-      categoryId = created?.id ?? null
-    }
+    const categoryId = await categoryIdFor(supabase, user.id, categoryName)
     const { error: expErr } = await supabase.from('expenses').insert({ user_id: user.id, name: item.name, cost: paidCost, date, category_id: categoryId, status: 'Procured', card_id: cardId, description: item.description ?? item.url ?? null, original_cost: item.original_cost ?? null })
     if (!reportDbError(expErr, 'record purchase')) {
       const { error: wishErr } = await supabase.from('wishlist').update({ status: 'Ordered', bought_cost: paidCost, ordered_at: date }).eq('id', id)
@@ -935,7 +916,7 @@ export default function OutPage() {
               placeholder={`Search ${tab.toLowerCase()}…`}
               autoComplete="off"
               className="flex-1 min-w-0 bg-transparent text-[14px] text-ink placeholder:text-ink-faint outline-none"
-              style={{ caretColor: '#C9A84C' }}
+              style={{ caretColor: 'var(--accent)' }}
             />
             {query && (
               <button onClick={() => { setQuery(''); searchInputRef.current?.focus() }} aria-label="Clear" className="flex-shrink-0 text-ink-faint select-none">

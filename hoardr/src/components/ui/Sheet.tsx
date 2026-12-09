@@ -346,9 +346,9 @@ export function Sheet({ open, onClose, title, action, cancelLabel = 'Cancel', on
         disabled={action.disabled}
         className="sheet-primary-btn w-full h-[52px] rounded-[14px] text-[17px] font-semibold select-none transition-[transform,opacity] duration-150 active:scale-[0.98] disabled:opacity-35 disabled:active:scale-100"
         style={{
-          background: 'linear-gradient(160deg, #E9CD7A 0%, #D4AF37 45%, #B08A2A 100%)',
-          color: '#1a1200',
-          boxShadow: action.disabled ? 'none' : 'inset 0 1px 0 rgba(255,255,255,0.4), 0 6px 18px rgba(212,175,55,0.22)',
+          background: 'var(--accent-grad)',
+          color: 'var(--accent-ink)',
+          boxShadow: action.disabled ? 'none' : 'inset 0 1px 0 rgba(255,255,255,0.4), 0 6px 18px rgb(var(--accent-rgb) / 0.22)',
           WebkitTapHighlightColor: 'transparent',
         }}
       >

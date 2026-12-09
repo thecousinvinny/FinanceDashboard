@@ -4,7 +4,6 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { localToday, clamp } from '@/lib/utils'
-import { readTheme } from '@/lib/theme'
 
 /**
  * Custom themed date-range picker popover for PC/iPad.
@@ -32,9 +31,7 @@ const DIV       = 'rgb(var(--rgb-ink) / 0.1)'
 const INK       = 'rgb(var(--rgb-ink))'
 const MUTED     = 'rgb(var(--rgb-ink-muted))'
 const OUT_MONTH = 'rgb(var(--rgb-ink-faint))'
-const GOLD      = '#C9A84C'
-const GOLD_DARK = '#A8873C'
-const GOLD_INK  = '#1a1200'
+const GOLD      = 'var(--accent)'
 const RANGE_BG  = 'rgba(201,168,76,0.12)'
 
 const W   = 320
@@ -82,7 +79,6 @@ function shiftDays(s: string, delta: number): string {
 }
 
 export function DateRangePicker({ anchorRect, startDate, endDate, mode = 'range', onClose, onApply }: Props) {
-  const teal   = readTheme() === 'midnight-teal'
   const single = mode === 'single'
 
   const [from,  setFrom]    = useState<string>(startDate)
@@ -202,10 +198,8 @@ export function DateRangePicker({ anchorRect, startDate, endDate, mode = 'range'
     return { isEndpoint: isFrom || isTo, inRange, isToday: dayIso === today }
   }
 
-  const accentGrad = teal
-    ? 'linear-gradient(135deg, #2DD4BF, #22D3EE)'
-    : `linear-gradient(135deg, ${GOLD}, ${GOLD_DARK})`
-  const accentInk = teal ? '#0E151D' : GOLD_INK
+  const accentGrad = 'var(--accent-grad)'
+  const accentInk = 'var(--accent-ink)'
 
   // ── Sub-styles ────────────────────────────────────────────────────────────
   const chipStyle = (active: boolean): React.CSSProperties => ({
@@ -294,9 +288,9 @@ export function DateRangePicker({ anchorRect, startDate, endDate, mode = 'range'
         {cells.map(c => {
           const { isEndpoint, inRange, isToday } = cellState(c.iso)
           let bg = 'transparent', color = c.inMonth ? INK : OUT_MONTH, radius = 6
-          if (isEndpoint)      { bg = GOLD;      color = GOLD_INK; radius = 20 }
+          if (isEndpoint)      { bg = GOLD;      color = accentInk; radius = 20 }
           else if (inRange)    { bg = RANGE_BG;  color = INK }
-          else if (isToday)    { bg = GOLD;      color = GOLD_INK }
+          else if (isToday)    { bg = GOLD;      color = accentInk }
           return (
             <div key={c.iso} style={{ display: 'flex', justifyContent: 'center', padding: '2px 0' }}>
               <button
