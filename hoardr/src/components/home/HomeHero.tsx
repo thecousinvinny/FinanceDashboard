@@ -186,7 +186,7 @@ export function HomeHero({ spent, month, year, greeting, live }: Props) {
 
   return (
     <div
-      className={`${greeting ? '' : 'mx-4 mt-2 '}bg-bg-surface border border-ink/[0.06] rounded-card overflow-hidden`}
+      className={`${greeting ? '' : 'mx-4 mt-5 '}bg-bg-surface border border-ink/[0.06] rounded-card overflow-hidden`}
       style={{ position: 'relative', height: 292, visibility: flying ? 'hidden' : undefined }}
       data-home-hero={greeting ? undefined : ''}
       onTouchStartCapture={onTouchStartCapture}
@@ -236,9 +236,9 @@ export function HomeHero({ spent, month, year, greeting, live }: Props) {
               </button>
             ))}
           </div>
-          {/* Today, quietly, in the card's corner (the greeting has its own date line) */}
+          {/* Today, quietly, beside the label — the avatar covers the card's top-right corner (the greeting has its own date line) */}
           {!greeting && (
-            <p className="ml-auto text-[11px] font-medium text-ink-muted tracking-[-0.005em]">{dateLabel}</p>
+            <p className="text-[11px] font-medium text-ink-muted tracking-[-0.005em]">· {dateLabel}</p>
           )}
         </div>
 

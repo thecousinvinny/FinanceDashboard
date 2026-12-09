@@ -47,7 +47,7 @@ Home, Out, In, Calendar, Profile and Settings live in `<route>/screen.tsx`; thei
 
 | Route | Label | Feature |
 |---|---|---|
-| `/home` | Hoard | Spend-pace hero (today's date muted in its top-right corner, `useToday`; not on the greeting's copy) (vs last month) + stats, upcoming bills, recent activity |
+| `/home` | Hoard | Spend-pace hero (today's date muted after its THIS MONTH label and dots — the avatar overlaps the card's top-right corner; `useToday`; not on the greeting's copy) (vs last month) + stats, upcoming bills, recent activity |
 | `/money` | Out | Period lens + Spent / Discounts (or Subs Paid / Active per month) + category bars + that period's expenses |
 | `/in` | In | Income list + Cards + Banks (three-tab PillGroup) |
 | `/calendar` | Calendar | Compact month grid (phone) / Notion-style infinite grid (iPad+) |

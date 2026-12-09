@@ -459,11 +459,10 @@ export default function HomePage() {
 
       <PullIndicator indicatorRef={pullRef} refreshing={pullRefreshing} />
 
-      {/* Clears the status bar and the avatar button */}
-      <div style={{ height: 'calc(env(safe-area-inset-top, 44px) + 44px)' }} />
+      <div style={{ height: 'calc(env(safe-area-inset-top, 44px) + 8px)' }} />
 
       {loading && (
-        <div className="mx-4 mt-2 flex flex-col gap-3">
+        <div className="mx-4 mt-5 flex flex-col gap-3">
           <div className="h-[220px] rounded-card bg-bg-surface border border-ink/[0.06] animate-pulse" />
           <div className="h-[340px] rounded-card bg-bg-surface border border-ink/[0.06] animate-pulse" />
         </div>
