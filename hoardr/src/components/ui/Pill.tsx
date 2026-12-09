@@ -1,4 +1,3 @@
-import { useRef } from 'react'
 import { cn } from '@/lib/utils'
 
 interface PillProps {
@@ -34,52 +33,33 @@ interface PillGroupProps<T extends string> {
 
 export function PillGroup<T extends string>({ options, value, onChange }: PillGroupProps<T>) {
   const n           = options.length
-  const activeIndex = options.indexOf(value)
+  const activeIndex = Math.max(0, options.indexOf(value))
 
-  // Track direction of last value change (ref = no re-render, no animation interruption)
-  const prevValueRef = useRef(value)
-  const dirRef       = useRef(0)
-
-  if (prevValueRef.current !== value) {
-    const prevIdx = options.indexOf(prevValueRef.current)
-    dirRef.current = Math.sign(activeIndex - prevIdx)
-    prevValueRef.current = value
-  }
-
-  const dir = dirRef.current
-
+  // iOS-style segmented control: one thumb slid with transform (composited),
+  // neutral so it reads as a control, not an accent.
   return (
-    <div className="relative flex bg-bg-surface border border-ink/[0.06] rounded-pill p-1">
-      {/*
-        Liquid bubble indicator.
-        Uses left + right (not width) with offset transition durations:
-        - Moving right: right edge snaps first (leading), left follows slowly (trailing) → stretches then contracts
-        - Moving left:  left edge snaps first, right follows slowly
-        The spring cubic-bezier adds a satisfying overshoot on the trailing edge.
-      */}
+    <div className="relative flex rounded-[12px] p-[3px]" style={{ background: 'rgb(var(--rgb-ink) / 0.06)' }}>
       <div
-        className="absolute gradient-gold pointer-events-none"
+        aria-hidden
+        className="absolute pointer-events-none"
         style={{
-          top:    4,
-          bottom: 4,
-          left:   `calc(4px + ${activeIndex} * (100% - 8px) / ${n})`,
-          right:  `calc(4px + ${n - activeIndex - 1} * (100% - 8px) / ${n})`,
-          borderRadius: 9999,
-          transition: dir > 0
-            ? 'right 0.13s ease-out, left 0.44s cubic-bezier(0.34,1.56,0.64,1)'
-            : dir < 0
-            ? 'left 0.13s ease-out, right 0.44s cubic-bezier(0.34,1.56,0.64,1)'
-            : 'none',
+          top: 3, bottom: 3, left: 3,
+          width: `calc((100% - 6px) / ${n})`,
+          borderRadius: 9,
+          background: 'var(--seg-thumb, rgb(var(--rgb-ink) / 0.14))',
+          boxShadow: '0 1px 3px rgb(0 0 0 / 0.18)',
+          transform: `translateX(${activeIndex * 100}%)`,
+          transition: 'transform 0.45s cubic-bezier(0.32, 0.72, 0, 1)',
         }}
       />
       {options.map(opt => (
         <button
           key={opt}
           onClick={() => onChange(opt)}
-          className="relative z-10 flex-1 py-2 rounded-pill text-[12px] font-semibold select-none"
+          className="relative z-10 flex-1 h-[34px] text-[13px] font-semibold select-none"
           style={{
-            color:      opt === value ? '#ffffff' : '#7a7a9a',
-            transition: 'color 0.2s ease',
+            color:      opt === value ? 'rgb(var(--rgb-ink))' : 'rgb(var(--rgb-ink-muted))',
+            transition: 'color 0.3s ease',
           }}
         >
           {opt}

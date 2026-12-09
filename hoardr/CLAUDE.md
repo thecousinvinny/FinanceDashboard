@@ -199,8 +199,9 @@ Module-level emitter — call from anywhere. `<ToastContainer />` mounted in `(d
 **No page titles on any tab, and charts sit on the page** — Out's category breakdowns and In's `IncomeBarChart` have no card behind them (just a section label and the bars); stat tiles and lists keep their cards.
 
 - `DailyBarChart` (money page) — 30-day net bars, RAF height transition
-- `CategoryPillBar` (money page) — 32px animated pill bar. Track `#1C1F22`, gold gradient fill. `variant='emerald'` switches to emerald gradient. `onClick` + `isExpanded` adds a rotating `›` chevron and toggles a max-height drilldown list below.
-- `IncomeBarChart` (in page) — last 6 months as **horizontal pill bars**, newest first, matching Out's `CategoryPillBar` (32px track, income-accent gradient fill grown with `scaleX`). Listens to `sem-colors-changed`.
+- `CategoryPillBar` (money page) — 40px bar (radius 12, clipped track `rgb(var(--rgb-ink) / 0.06)`), spend-colored gradient fill grown with `scaleX`, 13px name and amount in the spend color. `variant='emerald'` switches to emerald gradient. `onClick` + `isExpanded` adds a rotating `›` chevron and toggles a max-height drilldown list below.
+- `IncomeBarChart` (in page) — last 6 months, newest first: short month label · 26px income-gradient bar (`scaleX`) · amount right (this month's in the income color). Listens to `sem-colors-changed`.
+- `ui/Pill.tsx` `PillGroup` — iOS segmented control (Out's Expenses/Subs/Wishlist, In's History/Streams/Accounts): neutral `--seg-thumb` thumb slid with `transform`, ink text — no gold fill.
 - `StatCard` (in page) — `SlotNumber` stat tile.
 - `/profile` sections (in-file): `Card`, `Record` tiles, `RankPills` (categories / subs / income sources), `RangePills`.
 

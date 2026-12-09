@@ -58,18 +58,15 @@ function CategoryPillBar({ cat, index, isSub = false, onClick, isExpanded = fals
   const fillGradient = variant === 'emerald'
     ? 'linear-gradient(90deg, rgba(var(--sem-income-rgb),0.40), rgba(var(--sem-income-rgb),0.12))'
     : 'linear-gradient(90deg, rgba(var(--sem-expense-rgb),0.40), rgba(var(--sem-expense-rgb),0.12))'
-  const amountColor = cat.pct > 70
-    ? (variant === 'emerald' ? 'var(--sem-income)' : 'var(--sem-expense)')
-    : 'rgb(var(--rgb-ink-muted))'
+  const amountColor = variant === 'emerald' ? 'var(--sem-income)' : 'var(--sem-expense)'
 
   const inner = (
-    <div style={{ position: 'relative', height: 32, borderRadius: 8, background: 'rgb(var(--rgb-ink) / 0.08)' }}>
-      {/* Fill — slides behind content, no overflow or flex */}
+    <div style={{ position: 'relative', height: 40, borderRadius: 12, overflow: 'hidden', background: 'rgb(var(--rgb-ink) / 0.06)' }}>
+      {/* Fill — slides behind content, clipped by the track */}
       <div style={{
         position:   'absolute',
         left: 0, top: 0, bottom: 0,
         width:      '100%',
-        borderRadius: 8,
         background: fillGradient,
         transform:  `scaleX(${grown ? cat.pct / 100 : 0})`,
         transformOrigin: 'left',
@@ -78,7 +75,7 @@ function CategoryPillBar({ cat, index, isSub = false, onClick, isExpanded = fals
       {/* Content overlay — always full track width, never clipped */}
       <div style={{
         position:   'absolute',
-        left: 10, right: 10, top: 0, bottom: 0,
+        left: 14, right: 14, top: 0, bottom: 0,
         display:    'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -88,17 +85,17 @@ function CategoryPillBar({ cat, index, isSub = false, onClick, isExpanded = fals
             category={cat.name} type="Expense" size={12} isSub={isSub}
             className={isSub ? 'text-ink/60' : 'text-gold'}
           />
-          <span style={{ fontSize: 12, fontWeight: 500, color: '#E2EAF0', whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: 13, fontWeight: 500, color: 'rgb(var(--rgb-ink))', whiteSpace: 'nowrap' }}>
             {cat.name}
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-          <span style={{ fontSize: 11, color: amountColor, fontFamily: 'var(--font-big-shoulders)' }}>
+          <span style={{ fontSize: 13, fontWeight: 600, color: amountColor, fontVariantNumeric: 'tabular-nums' }}>
             {$fd(cat.total)}
           </span>
           {onClick && (
             <span style={{
-              fontSize: 12, color: '#45455a',
+              fontSize: 13, color: 'rgb(var(--rgb-ink-faint))',
               transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
               transition: 'transform 200ms ease',
               display: 'inline-block', lineHeight: 1,

@@ -137,24 +137,21 @@ function IncomeBarChart({ incomeList }: { incomeList: IncomeRow[] }) {
         {months.map((m, i) => {
           const pct = (m.total / maxVal) * 100
           return (
-            <div key={m.key} style={{ position: 'relative', height: 32, borderRadius: 8, background: 'rgb(var(--rgb-ink) / 0.08)' }}>
-              <div style={{
-                position: 'absolute', left: 0, top: 0, bottom: 0, width: '100%',
-                borderRadius: 8,
-                background: `linear-gradient(90deg, rgba(${incRgb},0.40), rgba(${incRgb},0.12))`,
-                transform: `scaleX(${grown ? pct / 100 : 0})`,
-                transformOrigin: 'left',
-                transition: grown ? `transform 600ms cubic-bezier(0.22, 1, 0.36, 1) ${i * 80}ms` : 'none',
-              }} />
-              <div style={{ position: 'absolute', left: 10, right: 10, top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: 12, fontWeight: 500, color: 'rgb(var(--rgb-ink))', whiteSpace: 'nowrap' }}>
-                  {m.label}
-                  {i === 0 && <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 500, color: 'rgb(var(--rgb-ink) / 0.72)' }}>so far</span>}
-                </span>
-                <span style={{ fontSize: 11, color: pct > 70 ? incColor : 'rgb(var(--rgb-ink-muted))', fontFamily: 'var(--font-big-shoulders)' }}>
-                  {$f(m.total)}
-                </span>
+            <div key={m.key} className="flex items-center gap-2.5">
+              <span className="w-[30px] flex-shrink-0 text-[11px] text-ink-muted">{m.label.slice(0, 3)}</span>
+              <div style={{ position: 'relative', flex: 1, height: 26, borderRadius: 8, overflow: 'hidden', background: 'rgb(var(--rgb-ink) / 0.06)' }}>
+                <div style={{
+                  position: 'absolute', left: 0, top: 0, bottom: 0, width: '100%',
+                  borderRadius: 8,
+                  background: `linear-gradient(90deg, rgba(${incRgb},0.50), rgba(${incRgb},0.15))`,
+                  transform: `scaleX(${grown ? pct / 100 : 0})`,
+                  transformOrigin: 'left',
+                  transition: grown ? `transform 600ms cubic-bezier(0.22, 1, 0.36, 1) ${i * 80}ms` : 'none',
+                }} />
               </div>
+              <span className="w-[64px] flex-shrink-0 text-right text-[12px] font-semibold tabular-nums" style={{ color: i === 0 ? incColor : 'rgb(var(--rgb-ink))' }}>
+                {$f(m.total)}
+              </span>
             </div>
           )
         })}
