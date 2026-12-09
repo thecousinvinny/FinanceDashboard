@@ -8,7 +8,7 @@ import InScreen from '@/app/(dashboard)/in/screen'
 import CalendarScreen from '@/app/(dashboard)/calendar/screen'
 import ProfileScreen from '@/app/(dashboard)/profile/screen'
 import SettingsScreen from '@/app/(dashboard)/settings/screen'
-import { ScreenActiveContext, ScreenVisitContext, afterSlideTimeout, clearPendingPath, onReplayActiveScreen, repairAfterResume, useActivePath } from '@/lib/tab-nav'
+import { ScreenActiveContext, ScreenVisitContext, afterSlideTimeout, clearPendingPath, lastSwitchWasRapid, onReplayActiveScreen, repairAfterResume, useActivePath } from '@/lib/tab-nav'
 import { releaseStalePageLock } from '@/components/ui/Sheet'
 
 /**
@@ -64,7 +64,11 @@ export function ScreenKeepAlive() {
   const [shownPath, setShownPath] = useState(active)
   if (shownPath !== active) {
     setShownPath(active)
-    setVisits(v => ({ ...v, [active]: (v[active] ?? 0) + 1 }))
+    // Tapping through fast: a screen already seen shows as it was, settled —
+    // replaying every number roll, bar and chart draw on each flip was most
+    // of the work, and restarting them back to back is what froze iOS.
+    const rapid = lastSwitchWasRapid()
+    setVisits(v => (rapid && v[active]) ? v : { ...v, [active]: (v[active] ?? 0) + 1 })
   }
 
   // The screen being left is hidden at once (its wrapper's class), but it

@@ -45,6 +45,20 @@ let navSeq = 0
 const RAPID_MS = 800
 let lastNavAt = -Infinity
 
+// iPhone / iPad: screens switch at most this often. Tapping through tabs
+// flipped screens as fast as fingers could land, and each flip re-renders the
+// screen coming in and the one going out; iOS froze after a run of them. A
+// tap inside the gap waits out the rest of it (the last tap wins, navSeq).
+const MIN_SWITCH_GAP_MS = 260
+let lastSwitchAt = -Infinity
+let deferredSwitch: ReturnType<typeof setTimeout> | undefined
+// Gap before the switch that just ran — a quick one doesn't replay entrances
+let lastSwitchGap = Infinity
+
+/** True when the switch that just happened came hard on the heels of another:
+ *  the screen shows settled instead of replaying its number rolls and bars. */
+export function lastSwitchWasRapid(): boolean { return lastSwitchGap < RAPID_MS }
+
 // The slide (globals.css: tab-in-* runs 420ms) plus a frame or two of capture
 const SLIDE_MS = 480
 let slideEndsAt = 0
@@ -144,6 +158,9 @@ export function navigateTab(path: string, mode: 'replace' | 'push' = 'replace') 
   const seq = ++navSeq
   const go = () => {
     if (seq !== navSeq) return          // a later tap won; its own switch runs
+    const t = performance.now()
+    lastSwitchGap = t - lastSwitchAt
+    lastSwitchAt = t
     setPendingPath(path)
     window.history[mode === 'push' ? 'pushState' : 'replaceState'](null, '', path)
   }
@@ -153,7 +170,10 @@ export function navigateTab(path: string, mode: 'replace' | 'push' = 'replace') 
   // it, and even one tab at a time, guarded against rapid taps, iOS Safari
   // ran out of memory: the app froze, then reloaded. Desktop keeps the slide.
   if (NEEDS_REVIVE || !doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    go()
+    clearTimeout(deferredSwitch)
+    const gap = performance.now() - lastSwitchAt
+    if (gap < MIN_SWITCH_GAP_MS) deferredSwitch = setTimeout(go, MIN_SWITCH_GAP_MS - gap)
+    else go()
     return
   }
   // Rapid taps never start or interrupt a slide. Each slide snapshots the

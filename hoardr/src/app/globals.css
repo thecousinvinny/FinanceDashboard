@@ -584,7 +584,14 @@ html[data-tab-dir] .load-bars > span,
 html[data-tab-dir] .animate-pulse,
 html[data-tab-dir] .animate-spin,
 html[data-tab-dir] .hero-aura,
-.screen-hidden .hero-aura { animation-play-state: paused; }
+/* Hidden (kept-alive) screens never run loops: each one kept the screen's
+   layers ticking behind the visible one */
+.screen-hidden .hero-aura,
+.screen-hidden .greet-pulse,
+.screen-hidden .load-bars > span,
+.screen-hidden .animate-pulse,
+.screen-hidden .animate-spin,
+.screen-hidden .skeleton { animation-play-state: paused; }
 
 /* Light theme: many inputs set colorScheme:'dark' inline for the dark themes,
    which made native date pickers and select lists open dark in Slate Mist.
