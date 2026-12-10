@@ -1,4 +1,5 @@
 import { pushUiPrefs } from '@/lib/ui-prefs'
+import { applySemanticColors } from '@/lib/semantic-colors'
 
 export type Theme = 'obsidian' | 'charcoal-slate' | 'slate-mist' | 'midnight-teal' | 'mono-dark' | 'mono-light'
 
@@ -45,6 +46,10 @@ export function applyTheme(t: Theme) {
     document.documentElement.classList.add('slate-mist', 'mono', 'mono-light')
     document.documentElement.style.colorScheme = 'light'
   }
+
+  // Mono themes set aside your accent colors; any other theme brings them back
+  applySemanticColors()
+  window.dispatchEvent(new CustomEvent('sem-colors-changed'))
 
   document.documentElement.style.background = THEME_BG[t]
   const meta = document.querySelector('meta[name="theme-color"]')

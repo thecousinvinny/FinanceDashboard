@@ -240,7 +240,10 @@ export default function SettingsPage() {
           </div>
         </FormGroup>
 
-        <FormGroup>
+        <FormGroup footer={theme === 'mono-dark' || theme === 'mono-light'
+          ? 'Noir and Blanc are black, white and grey only. Your accent colors stay saved and come back when you pick any other theme.'
+          : undefined}>
+          {theme !== 'mono-dark' && theme !== 'mono-light' && (
           <FormRow icon={Palette} label="Accent colors" chevron onClick={() => setSemColorsOpen(true)}>
             <span className="flex items-center gap-1.5">
               {['var(--sem-income)', 'var(--sem-expense)', 'var(--sem-sub)'].map(c => (
@@ -248,6 +251,7 @@ export default function SettingsPage() {
               ))}
             </span>
           </FormRow>
+          )}
           <FormRow icon={Sunrise} label="Preview daily brief" chevron onClick={showGreeting} />
         </FormGroup>
 

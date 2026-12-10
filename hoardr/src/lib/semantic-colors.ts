@@ -30,6 +30,10 @@ export function setSemanticColors(colors: SemanticColors) {
 
 export function applySemanticColors(colors: SemanticColors = getSemanticColors()) {
   const el = document.documentElement
+  // Noir / Blanc are black-white-grey by design: your accents stay saved
+  // (localStorage + the account) but aren't applied, and come back the moment
+  // you pick any other theme (applyTheme re-runs this).
+  if (el.classList.contains('mono')) colors = {}
 
   // Income
   const inc = colors.income
