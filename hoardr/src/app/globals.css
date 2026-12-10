@@ -484,6 +484,124 @@ html.midnight-teal .pac-item-selected { background-color: #202839 !important; }
 html.midnight-teal .pac-item-query    { color: #ECF1F9 !important; }
 html.midnight-teal .pac-matched       { color: #8CC8FF !important; }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   Mono — black, white and grey only. Two themes share html.mono:
+   Noir (mono-dark): true black page, white accent and spend, grey income.
+   Blanc (mono-light): white page, black accent; also carries html.slate-mist so
+   every light-mode fix (inputs, borders, glass, blend modes) applies, and
+   overrides its colors with html.mono.mono-light (higher specificity).
+   Ruby stays for delete / overdue — a warning has to read as one.
+   ══════════════════════════════════════════════════════════════════════════ */
+html.mono.mono-dark {
+  --rgb-bg-base:     0 0 0;         /* #000000 */
+  --rgb-bg-surface:  14 14 14;      /* #0E0E0E */
+  --rgb-bg-elevated: 22 22 22;      /* #161616 */
+  --rgb-bg-overlay:  31 31 31;      /* #1F1F1F */
+  --rgb-ink:         255 255 255;
+  --rgb-ink-muted:   142 142 142;   /* #8E8E8E */
+  --rgb-ink-faint:   86 86 86;      /* #565656 */
+
+  --nav-bg:          rgba(0,0,0,0.9);
+  --card-border:     rgba(255,255,255,0.09);
+  --card-divider:    rgba(255,255,255,0.055);
+
+  --color-bg-base:     rgb(0, 0, 0);
+  --color-bg-surface:  rgb(14, 14, 14);
+  --color-bg-elevated: rgb(22, 22, 22);
+  --color-ink:         rgb(255, 255, 255);
+  --color-grid-border: rgb(40, 40, 40);
+
+  --accent:      #FFFFFF;
+  --accent-rgb:  255 255 255;
+  --accent-grad: linear-gradient(160deg, #FFFFFF 0%, #EDEDED 50%, #CFCFCF 100%);
+  --accent-ink:  #000000;
+  --sem-expense:       #FFFFFF;
+  --sem-expense-rgb:   255,255,255;
+  --sem-expense-from:  #FFFFFF;
+  --sem-expense-to:    #FFFFFF;
+  --sem-income:        #B5B5B5;
+  --sem-income-rgb:    181,181,181;
+  --sem-income-from:   #B5B5B5;
+  --sem-income-to:     #B5B5B5;
+  --sem-sub:           rgba(255,255,255,0.5);
+  --sem-sub-from:      rgba(255,255,255,0.5);
+  --sem-sub-to:        rgba(255,255,255,0.5);
+  --seg-thumb:         rgb(52, 52, 52);
+}
+html.mono.mono-light {
+  color-scheme: light;
+  --rgb-bg-base:     255 255 255;   /* #FFFFFF */
+  --rgb-bg-surface:  244 244 244;   /* #F4F4F4 */
+  --rgb-bg-elevated: 255 255 255;
+  --rgb-bg-overlay:  232 232 232;   /* #E8E8E8 */
+  --rgb-ink:         10 10 10;      /* #0A0A0A */
+  --rgb-ink-muted:   110 110 110;   /* #6E6E6E */
+  --rgb-ink-faint:   164 164 164;   /* #A4A4A4 */
+
+  --nav-bg:          rgba(255,255,255,0.9);
+  --card-border:     rgba(0,0,0,0.08);
+  --card-divider:    rgba(0,0,0,0.05);
+
+  --color-bg-base:     rgb(255, 255, 255);
+  --color-bg-surface:  rgb(244, 244, 244);
+  --color-bg-elevated: rgb(255, 255, 255);
+  --color-ink:         rgb(10, 10, 10);
+  --color-grid-border: rgb(226, 226, 226);
+
+  --accent:      #0A0A0A;
+  --accent-rgb:  10 10 10;
+  --accent-grad: linear-gradient(160deg, #3A3A3A 0%, #161616 50%, #000000 100%);
+  --accent-ink:  #FFFFFF;
+  --sem-expense:       #0A0A0A;
+  --sem-expense-rgb:   10,10,10;
+  --sem-expense-from:  #0A0A0A;
+  --sem-expense-to:    #0A0A0A;
+  --sem-income:        #6A6A6A;
+  --sem-income-rgb:    106,106,106;
+  --sem-income-from:   #6A6A6A;
+  --sem-income-to:     #6A6A6A;
+  --sem-sub:           rgba(0,0,0,0.45);
+  --sem-sub-from:      rgba(0,0,0,0.45);
+  --sem-sub-to:        rgba(0,0,0,0.45);
+  --seg-thumb:         #FFFFFF;
+
+  --glass-edge:   rgb(0 0 0 / 0.08);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+/* Light borders tuned for neutral grey, not slate */
+html.mono.mono-light .border-ink\/\[0\.06\] { border-color: rgba(0,0,0,0.08) !important; }
+html.mono.mono-light .border-ink\/\[0\.04\] { border-color: rgba(0,0,0,0.05) !important; }
+html.mono.mono-light .ring-ink\/\[0\.06\]   { --tw-ring-color: rgba(0,0,0,0.08) !important; }
+html.mono.mono-light .divide-ink\/\[0\.04\] > * + * { border-color: rgba(0,0,0,0.05) !important; }
+html.mono.mono-light nav[class*="fixed bottom-0"] { border-top-color: #E2E2E2; }
+html.mono.mono-light .cal-pill-title { color: #0A0A0A !important; }
+
+/* Gold chrome follows the accent — and text drawn white on gold buttons takes
+   the accent's ink, or it vanishes on Noir's white button */
+html.mono .gradient-gold { background: var(--accent-grad) !important; }
+html.mono .gradient-gold.text-white,
+html.mono .gradient-gold .text-white,
+html.mono .gradient-gold .text-white\/90 { color: var(--accent-ink) !important; }
+html.mono .bg-gold                        { background-color: var(--accent) !important; }
+html.mono .bg-gold\/20                    { background-color: rgb(var(--accent-rgb) / 0.2)  !important; }
+html.mono .bg-gold\/15                    { background-color: rgb(var(--accent-rgb) / 0.15) !important; }
+html.mono .bg-gold\/10                    { background-color: rgb(var(--accent-rgb) / 0.1)  !important; }
+html.mono .border-gold                    { border-color: var(--accent) !important; }
+html.mono .border-gold\/50                { border-color: rgb(var(--accent-rgb) / 0.5) !important; }
+html.mono .border-gold\/40                { border-color: rgb(var(--accent-rgb) / 0.4) !important; }
+html.mono .focus\:border-gold\/40:focus   { border-color: rgb(var(--accent-rgb) / 0.4) !important; }
+html.mono .focus-within\:border-gold\/40:focus-within { border-color: rgb(var(--accent-rgb) / 0.4) !important; }
+html.mono .ring-gold\/60                  { --tw-ring-color: rgb(var(--accent-rgb) / 0.6) !important; }
+html.mono .ring-gold\/40                  { --tw-ring-color: rgb(var(--accent-rgb) / 0.4) !important; }
+html.mono .load-bars > span               { background: var(--accent-grad); }
+html.mono .row-arrive::after              { background: rgb(var(--accent-rgb) / 0.08); }
+html.mono .pac-matched                    { color: var(--accent) !important; }
+html.mono.mono-dark .pac-container,
+html.mono.mono-dark .pac-item      { background-color: #161616 !important; color: #FFFFFF !important; }
+html.mono.mono-dark .pac-item:hover,
+html.mono.mono-dark .pac-item-selected { background-color: #1F1F1F !important; }
+html.mono.mono-dark .pac-item-query    { color: #FFFFFF !important; }
+
 /* Shared <Select> menu (large screens) */
 @keyframes selectIn {
   from { opacity: 0; transform: translateY(-4px) scale(0.98); }

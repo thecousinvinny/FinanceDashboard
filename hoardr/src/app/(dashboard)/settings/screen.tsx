@@ -210,7 +210,7 @@ export default function SettingsPage() {
 
         {/* Appearance */}
         <FormGroup header="Appearance" plain>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
             {THEMES.map(t => {
               const active = theme === t.id
               const [base, surface, accent] = t.swatches
